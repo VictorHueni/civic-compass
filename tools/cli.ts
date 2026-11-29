@@ -43,6 +43,7 @@ import { checkMedia, fingerprint, mediaSummary, staleMedia } from "./media.ts";
 import { runMediaRegister } from "./media-register.ts";
 import { runCampaignFinancing } from "./campaign-financing.ts";
 import { checkFinancing, financingSummary } from "./financing.ts";
+import { checkInterests, interestsSummary } from "./interests.ts";
 import { readWorkbook } from "./xlsx.ts";
 import { checkFile, entryLabel, isPlainObject, Report } from "./schema.ts";
 
@@ -147,7 +148,7 @@ function checkConsistency(d: Referential): string[] {
     }
   });
 
-  for (const e of checkParliament(d.parliament, abbrs)) report.add([`data/${DATA_FILES.parliament.file}`], e);
+  for (const e of [...checkParliament(d.parliament, abbrs), ...checkInterests(d.parliament)]) report.add([`data/${DATA_FILES.parliament.file}`], e);
   for (const e of checkCantonalParliaments(d.cantonal_parliaments, d.territories, d.parties)) {
     report.add([`data/${DATA_FILES.cantonal_parliaments.file}`], e);
   }
@@ -186,7 +187,7 @@ function cmdCheck(dataDir: string): number {
   console.log(
     `Référentiel valide : ${d.territories.length} territoires, ${d.parties.length} partis, ${d.state_sites.length} sites officiels, ` +
       `${d.tools.length} outils, ${d.ballot.items.length} objets en votation, ` +
-      `Parlement au ${d.parliament.retrieved_on} (${parliamentSummary(d.parliament)}), ` +
+      `Parlement au ${d.parliament.retrieved_on} (${parliamentSummary(d.parliament)} ; ${interestsSummary(d.parliament)}), ` +
       `parlements cantonaux au ${d.cantonal_parliaments.retrieved_on} (${cantonalSummary(d.cantonal_parliaments, d.territories, d.parties)}), ` +
       `gouvernements cantonaux (${governmentsSummary(d.cantonal_governments)}), ` +
       `présidences de parti (${d.parties.filter((p) => p.facts?.presidency).length}), ` +
@@ -597,7 +598,10 @@ async function cmdParliament(dataDir: string): Promise<number> {
   }
   const parliament = (output as unknown as ParliamentFile).parliament;
   const parties = JSON.parse(readFileSync(join(dataDir, DATA_FILES.parties.file), "utf8")) as { parties: { territory: string; abbr: string }[] };
-  const errors = checkParliament(parliament, new Set(parties.parties.filter((p) => p.territory === "CH").map((p) => p.abbr)));
+  const errors = [
+    ...checkParliament(parliament, new Set(parties.parties.filter((p) => p.territory === "CH").map((p) => p.abbr))),
+    ...checkInterests(parliament),
+  ];
   if (errors.length) {
     console.error(errors.join("\n"));
     console.error(`\nComposition inattendue : rien n'est écrit.`);

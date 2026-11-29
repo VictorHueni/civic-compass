@@ -2,8 +2,10 @@
  * Tests of the declared interests of federal members of Parliament (PRD-0001 US-29, US-30, Plan-0001-interests). Run: npm test.
  */
 import { strict as assert } from "node:assert";
+import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { DATA_FILES, type Interest, type ParliamentFile, type ParliamentPerson } from "../src/types.ts";
+import { checkInterests, interestsSummary } from "./interests.ts";
 import { checkFile, Report } from "./schema.ts";
 
 const tie = (designation: string, isPaid: boolean, extra: Partial<Interest> = {}): Interest => ({
@@ -76,4 +78,26 @@ test("a person without the list of ties fails", () => {
   const { activeInterests: _, ...rest } = member(1, []);
   const bad = parliamentFile([rest]);
   assert.ok(schemaErrors(bad).some((e) => e.includes("activeInterests")), schemaErrors(bad).join("\n"));
+});
+
+/* ---------- Rules of `npm run check` on the ties (increment 02) ---------- */
+
+const real = JSON.parse(readFileSync(new URL("../data/parliament-current.json", import.meta.url), "utf8")) as ParliamentFile;
+
+test("checkInterests passes on the committed file", () => {
+  assert.deepEqual(checkInterests(real.parliament), []);
+});
+
+test("a member of a council without a list of ties fails; a person outside the councils may have none", () => {
+  const p = parliamentFile([member(7, null), { ...member(8, null), council: null }]).parliament;
+  assert.deepEqual(checkInterests(p), ["personne 7 (Eva Keller) : liste des liens d'intérêts absente (null) pour un membre du CN"]);
+});
+
+test("a tie whose organisation is empty or white space fails", () => {
+  const p = parliamentFile([member(9, [tie("  ", true), tie("Pro Natura", false)])]).parliament;
+  assert.deepEqual(checkInterests(p), ["personne 9 (Eva Keller) : lien 1 sans organisation (designation vide)"]);
+});
+
+test("the summary counts the councils' ties and the paid ones", () => {
+  assert.equal(interestsSummary(parliamentFile().parliament), "liens d'intérêts déclarés : 2, dont 1 rémunéré(s)");
 });
