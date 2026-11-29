@@ -450,7 +450,7 @@ As a maintainer, I want every person named as a campaign donor to be shown as th
 - [x] A donor who is a person is shown with first name, name, amount and receiving committee only, as the CDF publishes them; not the commune, nor anything else the CDF publishes (owner, 2026-11-19).
 - [x] The step offers "Signaler une erreur ou demander un retrait", with the same address and procedure as US-24.
 - [x] A removal is recorded by fingerprint (as in US-24) and applied when the financing data is generated: the donation stays with its amount and committee and shows "une personne privée"; `npm run check` fails when a named donor matches a recorded fingerprint.
-- [x] A ballot's financing leaves the site once the ballot is past, so no donor stays on the site longer than the CDF keeps the data (five years, OFipo art. 17). As built: `npm run check` fails as soon as `data/ballot.json` holds the next ballot and the command has not been rerun, so the past ballot's donors leave with the update to the next ballot, not on a date; the maintainer's update of the ballot is what keeps this well within five years.
+- [x] A ballot's financing leaves the site once the ballot is past, so no donor stays on the site longer than the CDF keeps the data (five years, OFipo art. 17). As built: `npm run check` fails as soon as `data/ballot.json` holds the next ballot and the command has not been rerun, so the past ballot's donors leave with the update to the next ballot, not on a date; the maintainer's update of the ballot is what keeps this well within five years. Amended 2026-11-29 (owner): a past ballot is kept with its financing, donors included, up to five years after the vote (US-32); until US-32 is built, the financing still leaves with the update to the next ballot.
 
 ### PRD-0001.US-28 · Generate the campaign financing from the Federal Audit Office
 
@@ -509,6 +509,22 @@ As a voter, I want to find where my canton publishes its members' interests and 
 - [ ] For each covered canton: a link to its members' register of interests and, where one exists, to its campaign financing page, each marked "en ligne"; otherwise "sur place" (consulted at the authority), "sur demande" (given on written request) or "bientôt" (law in force, no data yet).
 - [ ] The links live in the referential with status, date and evidence like every other link, and are checked by `npm run links`; a canton with no verified link shows the label only.
 
+### PRD-0001.US-32 · Look back at past ballots, their recommendations and their money
+
+**Persona:** voter
+**Status:** pending
+**Covers:** _TODO_
+
+**Description:**
+As a voter, I want to look back at a past federal ballot, who recommended what and who financed each side, so that I can compare a party's or a donor's positions over time (owner, 2026-11-29).
+
+**Acceptance Criteria:**
+- [ ] A page "Votations passées" lists the federal ballots the site has covered, from 29.11.2026, the latest first; each opens its items, the parties' recommendations with their sources, and the step "Suivre l'argent" as it stood, with the CDF's declaration date and the retrieval date.
+- [ ] Moving `data/ballot.json` to the next ballot keeps the past one: its items, recommendations and financing are kept as they were and no longer regenerated.
+- [ ] A ballot's donations leave the site five years after the vote, as the CDF publishes them for five years (OFipo art. 17); `npm run check` fails when a kept ballot's financing is older.
+- [ ] A removal (US-27) applies to every kept ballot as well as the next one: the donor shows "une personne privée" everywhere, and `npm run check` fails when a named donor of any kept ballot matches a recorded fingerprint.
+- [ ] The page sends to the official results (admin.ch) and to Swissvotes; the site does not import results (§3).
+
 ## 5. Design Considerations
 
 - **Institutions mockup.** Owner-approved on 2026-11-16: https://claude.ai/artifact/RZzydkbydCD9SCxurJdBBc (menu entry, Confederation page, canton page, party cards). Party colours: palette B2 (§8).
@@ -553,6 +569,10 @@ There is no analytics on the site, so metrics come from the repository and its c
 ## 8. Open Questions
 
 None open on 2026-11-29.
+
+Settled on 2026-11-29 by the owner, on the ballot transition (Research-0004, owner ruling 7):
+
+- **Past ballots are kept, donations included.** A past ballot stays on the site with its items, recommendations and financing (US-32); its donations leave five years after the vote, the CDF's own publication period (OFipo art. 17), and a removal applies to every kept ballot. This amends ruling 5's "the financing leaving the site once the ballot is past" and US-27's fourth criterion.
 
 Settled on 2026-11-29 by the owner, on the Lobbies artboard of the lobbies and financing mockup (Research-0004, owner ruling 6):
 
