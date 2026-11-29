@@ -41,7 +41,7 @@ A Swiss voter who wants to prepare a ballot has to assemble the picture from a d
 - **A measurement of media leaning of the site's own.** The site shows the fög index for the titles it covers and nothing for the others; rating articles itself, or collecting visitors' reports, needs its own method and a backend (Research-0003, ruling 1).
 - **Cantonal lobby data.** The cantons' registers of interests and campaign financing are linked, not imported (US-31): none publishes them as data, and each reserves reproduction to written authorisation ([Research-0004](../../architecture/research/0004-lobby-and-influence-sources.md) §Q4).
 - **Lobbywatch's own ratings.** The effectiveness of a lobby group and the disclosure rating of a member are Lobbywatch's judgment, not facts with an official source; the site does not show them (Research-0004 §Q1).
-- **The Lobbies page by sector.** Its stories wait for the owner's decision on reusing Lobbywatch's sectors (§8).
+- **The Lobbies page by sector.** Its stories are not written yet; the owner settled on 2026-11-29 that it reuses Lobbywatch's sectors, credited (§8).
 - **Any backend, account, tracking or personal data.** The site is static; the only stored state is the last territory chosen, in the visitor's own browser.
 
 ## 4. User Stories
@@ -552,9 +552,11 @@ There is no analytics on the site, so metrics come from the repository and its c
 
 ## 8. Open Questions
 
-Open on 2026-11-19:
+None open on 2026-11-29.
 
-- **Lobbywatch's sectors on a Lobbies page.** Reuse Lobbywatch's 14 sectors and its counts of ties per sector, credited under CC BY-SA 4.0 (which then applies to that page), or link to Lobbywatch only (Research-0004, decision 3).
+Settled on 2026-11-29 by the owner, on the Lobbies artboard of the lobbies and financing mockup (Research-0004, owner ruling 6):
+
+- **Lobbywatch's sectors on the Lobbies page.** The page reuses Lobbywatch's 14 sectors and its counts of ties per sector, each sector linking to its Lobbywatch page, credited « Source : Lobbywatch.ch » with the export date under CC BY-SA 4.0, which then applies to that content; linking to Lobbywatch only would leave the page with little of its own. Lobbywatch's own ratings stay off the site (§3).
 
 Settled on 2026-11-19 by the owner, on the lobbies and financing mockup (Research-0004, owner rulings):
 
