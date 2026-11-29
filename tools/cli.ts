@@ -8,13 +8,14 @@
  *
  * Console messages are in French: the maintainers read them in French.
  */
-import { readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
-import { dirname, join, relative, resolve } from "node:path";
+import { dirname, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import {
   DATA_FILES,
+  PAST_BALLOTS_DIR,
   type BallotFile,
   type DonorRemovalsFile,
   PARLIAMENT_FUNCTIONS,
@@ -45,6 +46,7 @@ import { runCampaignFinancing } from "./campaign-financing.ts";
 import { checkLobbywatch, runLobbywatch } from "./lobbywatch.ts";
 import { checkFinancing, financingSummary } from "./financing.ts";
 import { checkInterests, interestsSummary } from "./interests.ts";
+import { checkPastBallots, type KeptFolder } from "./past-ballots.ts";
 import { readWorkbook } from "./xlsx.ts";
 import { checkFile, entryLabel, isPlainObject, Report } from "./schema.ts";
 
@@ -88,6 +90,29 @@ function loadReferential(dataDir: string): LoadResult {
   }
   if (report.errors.length) return { data: null, errors: report.errors };
   return { data: raw as unknown as Referential, errors: [] };
+}
+
+/**
+ * The folders of data/ballots/ as tools/past-ballots.ts expects them: each file parsed, undefined when missing or
+ * unreadable (the module reports it). No folder yet gives an empty list.
+ */
+function readKeptFolders(dataDir: string): KeptFolder[] {
+  const root = join(dataDir, PAST_BALLOTS_DIR);
+  if (!existsSync(root)) return [];
+  const read = (path: string): unknown => {
+    try {
+      return JSON.parse(readFileSync(path, "utf8"));
+    } catch {
+      return undefined;
+    }
+  };
+  return readdirSync(root, { withFileTypes: true })
+    .filter((e) => e.isDirectory())
+    .map((e) => ({
+      name: e.name,
+      ballot: read(join(root, e.name, DATA_FILES.ballot.file)),
+      financing: read(join(root, e.name, DATA_FILES.campaign_financing.file)),
+    }));
 }
 
 /** Rules across entries and files, which types alone cannot express. */
@@ -179,8 +204,10 @@ function checkConsistency(d: Referential): string[] {
 }
 
 function cmdCheck(dataDir: string): number {
+  const today = new Date().toISOString().slice(0, 10);
   const { data, errors } = loadReferential(dataDir);
-  const all = data ? checkConsistency(data) : errors;
+  const past = data ? checkPastBallots(readKeptFolders(dataDir), data.ballot, data.donor_removals, today) : null;
+  const all = data ? [...checkConsistency(data), ...(past?.errors ?? [])] : errors;
   if (all.length) {
     console.error(all.join("\n"));
     console.error(`\n${all.length} erreur(s) dans ${dataDir}.` + (data ? "" : " Contrôles croisés non lancés : corrigez d'abord la forme des fichiers."));
@@ -196,9 +223,9 @@ function cmdCheck(dataDir: string): number {
       `présidences de parti (${d.parties.filter((p) => p.facts?.presidency).length}), ` +
       `médias (${mediaSummary(d.media_ownership)}), ` +
       `financement des campagnes ${financingSummary(d.campaign_financing)}, ` +
-      `Lobbywatch au ${d.lobbywatch.retrieved_on} : ${d.lobbywatch.members.length} membres.`,
+      `Lobbywatch au ${d.lobbywatch.retrieved_on} : ${d.lobbywatch.members.length} membres, ` +
+      `votations passées : ${past?.kept.length ?? 0}.`,
   );
-  const today = new Date().toISOString().slice(0, 10);
   const unmatched = checkLobbywatch(d.lobbywatch, d.parliament).notices;
   if (unmatched.length) {
     console.log(`\nAvis (ne bloque pas) : Parlement et Lobbywatch ne correspondent pas, relancer « npm run lobbywatch » après « npm run parliament » :\n` + unmatched.join("\n"));
@@ -414,8 +441,12 @@ const ORDER: Verdict[] = ["broken", "elsewhere", "unreachable", "blocked", "redi
 
 async function cmdLinks(dataDir: string, all: boolean): Promise<number> {
   const found = new Map<string, Set<string>>();
-  for (const name of readdirSync(dataDir).filter((f) => f.endsWith(".json")).sort()) {
-    collectUrls(JSON.parse(readFileSync(join(dataDir, name), "utf8")), `data/${name}`, "", found);
+  // data/*.json and the kept past ballots, data/ballots/<date>/*.json.
+  const names = readdirSync(dataDir, { recursive: true, encoding: "utf8" }).filter(
+    (f) => f.endsWith(".json") && (!f.includes(sep) || f.startsWith(PAST_BALLOTS_DIR + sep)),
+  );
+  for (const name of names.sort()) {
+    collectUrls(JSON.parse(readFileSync(join(dataDir, name), "utf8")), `data/${name.split(sep).join("/")}`, "", found);
   }
   const urls = [...found.keys()].sort();
   console.log(`Test de ${urls.length} liens (anciennes adresses previous_urls exclues)...\n`);

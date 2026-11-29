@@ -51,20 +51,22 @@ Principles:
 5. **Never claim what was not checked.** An empty field says « pas encore relevé », what the site recorded, never what the source did or did not publish.
 6. **The site keeps working from disk.** The kept ballots are bundled at build time; `dist/index.html` works opened from disk with the network cut after every milestone (goal 4).
 
-**Overall Status:** pending
-**Current Increment:** --
+**Overall Status:** in-progress
+**Current Increment:** 02
 
 ## Increment Plan
 
 ### Increment 01: Kept ballots loaded and checked
 
-**Status:** pending
+**Status:** done
+
+As built (2026-11-29): a kept date equal to the next ballot's passes, since between increment 04's archive and increment 07's switch `data/ballot.json` still holds the archived ballot; the first rule (« on or after ») would have failed the check in that interval, found by running the check on a scratch copy of `data/` with a kept folder. `checkFinancing` gained an optional `origin` (the ballot file and the remedy in its messages), so that a kept ballot's mismatch says « rétablir le dossier depuis git, ne jamais le régénérer » instead of « relancer npm run campaign-financing »; its messages for `data/ballot.json` are unchanged. Kept ballots are checked against no removal here: increment 03's `maintainPastBallots` owns that rule. Two items with different CDF ids give one error, not two, as `checkFinancing` already did.
 
 Scope:
 
 1. **Write first, expect red:** new `tools/past-ballots.test.ts` (no test covers kept ballots; the builders `item()` and `ballot()` of `tools/campaign-financing.test.ts` and `financingFile()` of `tools/financing.test.ts` move to a shared `tools/test-ballots.ts`, as `tools/test-zip.ts` was, and both files import them). Cases of `checkPastBallots(folders, next, removals, today)`:
    - A folder whose files pass their schemas and `checkFinancing` gives no error and one kept ballot; several come back latest first.
-   - A folder name that is not its ballot's `date`, and a kept date on or after the next ballot's date, each fail, naming the folder (two folders cannot share a name, so no duplicate rule).
+   - A folder name that is not its ballot's `date`, and a kept date after the next ballot's date, each fail, naming the folder (two folders cannot share a name, so no duplicate rule); a kept date equal to the next ballot's passes, the state between the archive and the switch.
    - A folder missing either file, or with a file that fails its schema, fails, naming the folder and the file, and is left out of `kept` (decision 4 drops the donations, never the file).
 2. `src/types.ts`: `PAST_BALLOTS_DIR = "ballots"`. `tools/past-ballots.ts` (new): `KeptFolder`, `Kept`, `checkPastBallots`, validating with the schemas of `DATA_FILES.ballot` and `DATA_FILES.campaign_financing` through `checkFile`. `tools/cli.ts`: a reader of `data/ballots/*/` (a missing or unreadable file is `undefined`), `cmdCheck` adds the errors and « votations passées : N » to its summary line.
 3. `tools/cli.ts`: `cmdLinks` also walks `data/ballots/*/*.json`, labelled `data/ballots/<date>/<file>`.

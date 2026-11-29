@@ -914,6 +914,12 @@ export interface DonorRemovalsFile {
 
 const list =(schema: AnySchema) => ({ kind: "list", item: { kind: "object", schema } }) as const;
 
+/**
+ * The folder of data/ holding the kept past ballots (PRD-0001 US-32): one data/ballots/<date>/ per ballot, with its
+ * ballot.json and campaign-financing.json, under the schemas of DATA_FILES.ballot and DATA_FILES.campaign_financing.
+ */
+export const PAST_BALLOTS_DIR = "ballots";
+
 /** data/ file name, then the schema of its whole content. */
 export const DATA_FILES = {
   territories: {
