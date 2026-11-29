@@ -470,31 +470,31 @@ As a maintainer, I want one command to fetch the campaign financing of the next 
 ### PRD-0001.US-29 · See the declared interests of a member of Parliament
 
 **Persona:** voter
-**Status:** pending
+**Status:** done
 **Covers:** _TODO_
 
 **Description:**
 As a voter, I want to see the ties a federal member of Parliament has declared, and whether each is paid, so that I know which interests may weigh on their votes (Research-0004 §Q2).
 
 **Acceptance Criteria:**
-- [ ] A member listed under a party (US-19) opens "Liens d'intérêts déclarés": the count, how many are paid, and one line per tie with the organisation, the function, the legal form and "rémunéré" or "bénévole".
-- [ ] The copy says the law requires saying whether a mandate is paid, not its amount (LParl art. 11), and the source line names "Services du Parlement de l'Assemblée fédérale, Berne" with the update and retrieval dates.
-- [ ] "Aller plus loin" links to the member's page on Lobbywatch (`daten.lobbywatch.ch/fr/parlamentarier/<id>`) with Lobbywatch's own count of ties, credited to Lobbywatch under CC BY-SA 4.0 (owner, 2026-11-19).
-- [ ] A member with no declared tie says so; the view works at 360 px.
+- [x] A member listed under a party (US-19) opens "Liens d'intérêts déclarés": the count, how many are paid, and one line per tie with the organisation, the function, the legal form and "rémunéré" or "bénévole". As built: the function reads with its body (« Membre · Conseil d'administration »), the API's « Aucune indication » left out; a seat held on behalf of an authority says « au titre d'une autorité » (Plan-0001-interests, decisions 2 and 3).
+- [x] The copy says the law requires saying whether a mandate is paid, not its amount (LParl art. 11), and the source line names "Services du Parlement de l'Assemblée fédérale, Berne" with the retrieval date. Amended 2026-11-19 (owner): « the update and retrieval dates » became « the retrieval date », because the new API states no update date for the register (neither `PersonV1` nor `InterestV1` has one; the OData `Modified` and the PDFs' « Stand » are not in it).
+- [x] "Aller plus loin" links to the member's page on Lobbywatch (`daten.lobbywatch.ch/fr/parlamentarier/<id>`) with Lobbywatch's own count of ties, credited to Lobbywatch under CC BY-SA 4.0 (owner, 2026-11-19). As built: the address is the `lobbywatch` entry of `data/tools.json` followed by the id; a member without a Lobbywatch row has no « Aller plus loin ».
+- [x] A member with no declared tie says so; the view works at 360 px. As built: « Aucun lien déclaré au Parlement »; checked from disk with the network cut, in a 360 px frame, no sideways scroll.
 
 ### PRD-0001.US-30 · Generate the declared interests from the Parliament
 
 **Persona:** maintainer
-**Status:** pending
+**Status:** done
 **Covers:** _TODO_
 
 **Description:**
 As a maintainer, I want the declared interests to come with the members from the Parliament's API so that they are never typed by hand and stay as fresh as the composition (US-16).
 
 **Acceptance Criteria:**
-- [ ] `npm run parliament` also requests each member's active interests (`activeInterests`, with `isPaid`) and writes them, unchanged, in the generated file with the members (owner, 2026-11-19).
-- [ ] The key stays on the maintainer's machine (§8); the public OData service is not used.
-- [ ] The Lobbywatch id and count of each member come from Lobbywatch's export, matched on the Parliament's member number, in a generated file credited to Lobbywatch (CC BY-SA 4.0).
+- [x] `npm run parliament` also requests each member's active interests (`activeInterests`, with `isPaid`) and writes them, unchanged, in the generated file with the members (owner, 2026-11-19). As built: only the fields shown are requested (designation, legal form, function, body, `isPaid`, `isAuthorityRepresentation`; no dates); `npm run check` requires each council member's list (1,979 ties on 2026-11-29).
+- [x] The key stays on the maintainer's machine (§8); the public OData service is not used.
+- [x] The Lobbywatch id and count of each member come from Lobbywatch's export, matched on the Parliament's member number, in a generated file credited to Lobbywatch (CC BY-SA 4.0). As built: the match key is Lobbywatch's `parlament_biografie_id`, which is the API's person `id`, not `parlament_number` (another number of ws.parlament.ch); `npm run lobbywatch` writes `data/lobbywatch.json` (246 of 246 members on 2026-11-29).
 
 ### PRD-0001.US-31 · Find my canton's interest registers and campaign financing
 
