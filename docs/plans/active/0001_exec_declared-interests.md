@@ -49,14 +49,16 @@ Principles:
 5. **Unchanged and minimal.** The ties are written as the API returns them, limited to the fields shown (no `start`, `end` or ids). The Lobbywatch file keeps three numbers per member (Parliament id, Lobbywatch id, count of ties), no names and no ties, so that the site reuses no Lobbywatch content beyond its credited count.
 6. **The site keeps working from disk.** The data is bundled at build time; `dist/index.html` works opened from disk with the network cut after every milestone (goal 4).
 
-**Overall Status:** pending
-**Current Increment:** --
+**Overall Status:** in-progress
+**Current Increment:** 04
 
 ## Increment Plan
 
 ### Increment 01: The ties in the Parliament's generated file
 
-**Status:** pending
+**Status:** done
+
+As built (2026-11-29): the schema engine had no boolean rule; `tools/schema.ts` and `Rule` gained `boolean` for `isPaid` and `isAuthorityRepresentation`. A fifth case checks that a person without `activeInterests` fails. The run of 2026-11-29 wrote 246 members, 1,979 ties (933 paid, 45 held for an authority, 6 members with none) and 3 persons with `null`, all outside the councils; it also brought one person the prediction did not name, the new Vice-Chancellor (id 17704, outside the councils), shown to the owner and kept. The file grew from 90 KB to 894 KB.
 
 Scope:
 
@@ -88,7 +90,9 @@ Prediction:
 
 ### Increment 02: The rules on the ties in `npm run check`
 
-**Status:** pending
+**Status:** done
+
+As built (2026-11-29): the summary is tested on the small file (« liens d'intérêts déclarés : 2, dont 1 rémunéré(s) ») rather than on the committed one, whose figures would only restate the code; on the real file the check prints « 1979, dont 933 rémunéré(s) ». `npm run parliament` runs the same rules before writing.
 
 Scope:
 
@@ -111,7 +115,9 @@ Exit criteria:
 
 ### Increment 03: The `lobbywatch` command and its generated file
 
-**Status:** pending
+**Status:** done
+
+As built (2026-11-29): the shared zip helper is `tools/test-zip.ts`, not `tools/fixtures/zip.ts`, because `tools/tsconfig.json` compiles `tools/*.ts` only; the export's URL is stored as `request`, like the other generated files, so that `tools/maintainer-fields.ts` keeps it out of the bundle; the file also carries `license_url` (the French deed of CC BY-SA 4.0). An unreadable archive exits 1 like a missing entry. The run of 2026-11-29 wrote 246 of 246 members, 7,797 ties according to Lobbywatch; Céline Amaudruz (4090) has `lobbywatch_id` 44 and 20 ties.
 
 Scope:
 

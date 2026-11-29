@@ -1,0 +1,1243 @@
+{
+  "_readme": "Généré par « npm run lobbywatch » depuis l'export JSON hebdomadaire de Lobbywatch.ch : ne pas modifier à la main, relancer la commande. Pour chaque membre des conseils de data/parliament-current.json : son id chez Lobbywatch et le nombre de ses liens actuels selon Lobbywatch (déclarés au Parlement ou non), rapprochés par parlament_biografie_id (l'id de la personne dans l'API du Parlement). Aucun nom ni lien n'est repris. Données de Lobbywatch.ch sous licence CC BY-SA 4.0, à créditer à côté du nombre affiché.",
+  "lobbywatch": {
+    "source_page": "https://lobbywatch.ch/datenexport/",
+    "request": "https://cms.lobbywatch.ch/sites/lobbywatch.ch/files/exports/lobbywatch_export_flat.json.zip",
+    "attribution": "Lobbywatch.ch",
+    "license": "Creative Commons Attribution - Partage dans les mêmes conditions 4.0 International (CC BY-SA 4.0)",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0/deed.fr",
+    "retrieved_on": "2026-11-29",
+    "members": [
+      {
+        "parliament_id": 491,
+        "lobbywatch_id": 351,
+        "ties": 7
+      },
+      {
+        "parliament_id": 806,
+        "lobbywatch_id": 102,
+        "ties": 64
+      },
+      {
+        "parliament_id": 825,
+        "lobbywatch_id": 227,
+        "ties": 36
+      },
+      {
+        "parliament_id": 1106,
+        "lobbywatch_id": 228,
+        "ties": 40
+      },
+      {
+        "parliament_id": 1109,
+        "lobbywatch_id": 166,
+        "ties": 42
+      },
+      {
+        "parliament_id": 1120,
+        "lobbywatch_id": 192,
+        "ties": 53
+      },
+      {
+        "parliament_id": 1138,
+        "lobbywatch_id": 51,
+        "ties": 36
+      },
+      {
+        "parliament_id": 1159,
+        "lobbywatch_id": 190,
+        "ties": 17
+      },
+      {
+        "parliament_id": 3871,
+        "lobbywatch_id": 219,
+        "ties": 57
+      },
+      {
+        "parliament_id": 3890,
+        "lobbywatch_id": 120,
+        "ties": 22
+      },
+      {
+        "parliament_id": 3891,
+        "lobbywatch_id": 125,
+        "ties": 79
+      },
+      {
+        "parliament_id": 3897,
+        "lobbywatch_id": 147,
+        "ties": 34
+      },
+      {
+        "parliament_id": 3901,
+        "lobbywatch_id": 172,
+        "ties": 29
+      },
+      {
+        "parliament_id": 3912,
+        "lobbywatch_id": 210,
+        "ties": 38
+      },
+      {
+        "parliament_id": 3999,
+        "lobbywatch_id": 411,
+        "ties": 61
+      },
+      {
+        "parliament_id": 4025,
+        "lobbywatch_id": 60,
+        "ties": 45
+      },
+      {
+        "parliament_id": 4040,
+        "lobbywatch_id": 188,
+        "ties": 59
+      },
+      {
+        "parliament_id": 4046,
+        "lobbywatch_id": 170,
+        "ties": 18
+      },
+      {
+        "parliament_id": 4051,
+        "lobbywatch_id": 6,
+        "ties": 32
+      },
+      {
+        "parliament_id": 4052,
+        "lobbywatch_id": 178,
+        "ties": 26
+      },
+      {
+        "parliament_id": 4053,
+        "lobbywatch_id": 41,
+        "ties": 41
+      },
+      {
+        "parliament_id": 4055,
+        "lobbywatch_id": 223,
+        "ties": 22
+      },
+      {
+        "parliament_id": 4056,
+        "lobbywatch_id": 76,
+        "ties": 26
+      },
+      {
+        "parliament_id": 4057,
+        "lobbywatch_id": 211,
+        "ties": 52
+      },
+      {
+        "parliament_id": 4058,
+        "lobbywatch_id": 49,
+        "ties": 22
+      },
+      {
+        "parliament_id": 4060,
+        "lobbywatch_id": 21,
+        "ties": 39
+      },
+      {
+        "parliament_id": 4063,
+        "lobbywatch_id": 153,
+        "ties": 47
+      },
+      {
+        "parliament_id": 4065,
+        "lobbywatch_id": 167,
+        "ties": 23
+      },
+      {
+        "parliament_id": 4070,
+        "lobbywatch_id": 65,
+        "ties": 78
+      },
+      {
+        "parliament_id": 4072,
+        "lobbywatch_id": 171,
+        "ties": 61
+      },
+      {
+        "parliament_id": 4075,
+        "lobbywatch_id": 66,
+        "ties": 56
+      },
+      {
+        "parliament_id": 4077,
+        "lobbywatch_id": 79,
+        "ties": 24
+      },
+      {
+        "parliament_id": 4078,
+        "lobbywatch_id": 242,
+        "ties": 23
+      },
+      {
+        "parliament_id": 4083,
+        "lobbywatch_id": 106,
+        "ties": 52
+      },
+      {
+        "parliament_id": 4090,
+        "lobbywatch_id": 44,
+        "ties": 20
+      },
+      {
+        "parliament_id": 4094,
+        "lobbywatch_id": 11,
+        "ties": 40
+      },
+      {
+        "parliament_id": 4097,
+        "lobbywatch_id": 149,
+        "ties": 24
+      },
+      {
+        "parliament_id": 4101,
+        "lobbywatch_id": 63,
+        "ties": 56
+      },
+      {
+        "parliament_id": 4102,
+        "lobbywatch_id": 53,
+        "ties": 34
+      },
+      {
+        "parliament_id": 4109,
+        "lobbywatch_id": 168,
+        "ties": 46
+      },
+      {
+        "parliament_id": 4116,
+        "lobbywatch_id": 101,
+        "ties": 31
+      },
+      {
+        "parliament_id": 4118,
+        "lobbywatch_id": 14,
+        "ties": 48
+      },
+      {
+        "parliament_id": 4121,
+        "lobbywatch_id": 110,
+        "ties": 77
+      },
+      {
+        "parliament_id": 4124,
+        "lobbywatch_id": 185,
+        "ties": 58
+      },
+      {
+        "parliament_id": 4125,
+        "lobbywatch_id": 182,
+        "ties": 23
+      },
+      {
+        "parliament_id": 4130,
+        "lobbywatch_id": 144,
+        "ties": 64
+      },
+      {
+        "parliament_id": 4137,
+        "lobbywatch_id": 100,
+        "ties": 16
+      },
+      {
+        "parliament_id": 4141,
+        "lobbywatch_id": 248,
+        "ties": 31
+      },
+      {
+        "parliament_id": 4142,
+        "lobbywatch_id": 251,
+        "ties": 40
+      },
+      {
+        "parliament_id": 4144,
+        "lobbywatch_id": 250,
+        "ties": 9
+      },
+      {
+        "parliament_id": 4151,
+        "lobbywatch_id": 315,
+        "ties": 57
+      },
+      {
+        "parliament_id": 4152,
+        "lobbywatch_id": 321,
+        "ties": 41
+      },
+      {
+        "parliament_id": 4153,
+        "lobbywatch_id": 317,
+        "ties": 53
+      },
+      {
+        "parliament_id": 4154,
+        "lobbywatch_id": 261,
+        "ties": 57
+      },
+      {
+        "parliament_id": 4156,
+        "lobbywatch_id": 270,
+        "ties": 13
+      },
+      {
+        "parliament_id": 4157,
+        "lobbywatch_id": 271,
+        "ties": 30
+      },
+      {
+        "parliament_id": 4158,
+        "lobbywatch_id": 272,
+        "ties": 20
+      },
+      {
+        "parliament_id": 4159,
+        "lobbywatch_id": 275,
+        "ties": 40
+      },
+      {
+        "parliament_id": 4160,
+        "lobbywatch_id": 277,
+        "ties": 20
+      },
+      {
+        "parliament_id": 4161,
+        "lobbywatch_id": 283,
+        "ties": 29
+      },
+      {
+        "parliament_id": 4162,
+        "lobbywatch_id": 285,
+        "ties": 56
+      },
+      {
+        "parliament_id": 4163,
+        "lobbywatch_id": 287,
+        "ties": 28
+      },
+      {
+        "parliament_id": 4164,
+        "lobbywatch_id": 289,
+        "ties": 35
+      },
+      {
+        "parliament_id": 4167,
+        "lobbywatch_id": 294,
+        "ties": 31
+      },
+      {
+        "parliament_id": 4168,
+        "lobbywatch_id": 298,
+        "ties": 20
+      },
+      {
+        "parliament_id": 4169,
+        "lobbywatch_id": 299,
+        "ties": 33
+      },
+      {
+        "parliament_id": 4172,
+        "lobbywatch_id": 301,
+        "ties": 41
+      },
+      {
+        "parliament_id": 4173,
+        "lobbywatch_id": 305,
+        "ties": 37
+      },
+      {
+        "parliament_id": 4174,
+        "lobbywatch_id": 306,
+        "ties": 24
+      },
+      {
+        "parliament_id": 4175,
+        "lobbywatch_id": 307,
+        "ties": 13
+      },
+      {
+        "parliament_id": 4177,
+        "lobbywatch_id": 309,
+        "ties": 30
+      },
+      {
+        "parliament_id": 4181,
+        "lobbywatch_id": 284,
+        "ties": 37
+      },
+      {
+        "parliament_id": 4184,
+        "lobbywatch_id": 264,
+        "ties": 41
+      },
+      {
+        "parliament_id": 4189,
+        "lobbywatch_id": 273,
+        "ties": 24
+      },
+      {
+        "parliament_id": 4190,
+        "lobbywatch_id": 278,
+        "ties": 31
+      },
+      {
+        "parliament_id": 4193,
+        "lobbywatch_id": 297,
+        "ties": 40
+      },
+      {
+        "parliament_id": 4194,
+        "lobbywatch_id": 310,
+        "ties": 117
+      },
+      {
+        "parliament_id": 4195,
+        "lobbywatch_id": 280,
+        "ties": 61
+      },
+      {
+        "parliament_id": 4197,
+        "lobbywatch_id": 293,
+        "ties": 30
+      },
+      {
+        "parliament_id": 4198,
+        "lobbywatch_id": 296,
+        "ties": 33
+      },
+      {
+        "parliament_id": 4199,
+        "lobbywatch_id": 304,
+        "ties": 58
+      },
+      {
+        "parliament_id": 4202,
+        "lobbywatch_id": 302,
+        "ties": 26
+      },
+      {
+        "parliament_id": 4204,
+        "lobbywatch_id": 319,
+        "ties": 27
+      },
+      {
+        "parliament_id": 4206,
+        "lobbywatch_id": 316,
+        "ties": 67
+      },
+      {
+        "parliament_id": 4207,
+        "lobbywatch_id": 318,
+        "ties": 34
+      },
+      {
+        "parliament_id": 4208,
+        "lobbywatch_id": 314,
+        "ties": 40
+      },
+      {
+        "parliament_id": 4213,
+        "lobbywatch_id": 323,
+        "ties": 12
+      },
+      {
+        "parliament_id": 4214,
+        "lobbywatch_id": 327,
+        "ties": 49
+      },
+      {
+        "parliament_id": 4216,
+        "lobbywatch_id": 328,
+        "ties": 31
+      },
+      {
+        "parliament_id": 4218,
+        "lobbywatch_id": 329,
+        "ties": 35
+      },
+      {
+        "parliament_id": 4219,
+        "lobbywatch_id": 330,
+        "ties": 17
+      },
+      {
+        "parliament_id": 4220,
+        "lobbywatch_id": 331,
+        "ties": 69
+      },
+      {
+        "parliament_id": 4221,
+        "lobbywatch_id": 334,
+        "ties": 35
+      },
+      {
+        "parliament_id": 4222,
+        "lobbywatch_id": 333,
+        "ties": 58
+      },
+      {
+        "parliament_id": 4223,
+        "lobbywatch_id": 332,
+        "ties": 48
+      },
+      {
+        "parliament_id": 4224,
+        "lobbywatch_id": 335,
+        "ties": 39
+      },
+      {
+        "parliament_id": 4225,
+        "lobbywatch_id": 337,
+        "ties": 53
+      },
+      {
+        "parliament_id": 4228,
+        "lobbywatch_id": 339,
+        "ties": 9
+      },
+      {
+        "parliament_id": 4229,
+        "lobbywatch_id": 341,
+        "ties": 32
+      },
+      {
+        "parliament_id": 4230,
+        "lobbywatch_id": 340,
+        "ties": 49
+      },
+      {
+        "parliament_id": 4234,
+        "lobbywatch_id": 344,
+        "ties": 14
+      },
+      {
+        "parliament_id": 4236,
+        "lobbywatch_id": 343,
+        "ties": 27
+      },
+      {
+        "parliament_id": 4237,
+        "lobbywatch_id": 345,
+        "ties": 44
+      },
+      {
+        "parliament_id": 4239,
+        "lobbywatch_id": 382,
+        "ties": 57
+      },
+      {
+        "parliament_id": 4240,
+        "lobbywatch_id": 402,
+        "ties": 53
+      },
+      {
+        "parliament_id": 4241,
+        "lobbywatch_id": 384,
+        "ties": 43
+      },
+      {
+        "parliament_id": 4243,
+        "lobbywatch_id": 352,
+        "ties": 19
+      },
+      {
+        "parliament_id": 4244,
+        "lobbywatch_id": 380,
+        "ties": 40
+      },
+      {
+        "parliament_id": 4245,
+        "lobbywatch_id": 371,
+        "ties": 53
+      },
+      {
+        "parliament_id": 4246,
+        "lobbywatch_id": 355,
+        "ties": 81
+      },
+      {
+        "parliament_id": 4247,
+        "lobbywatch_id": 358,
+        "ties": 14
+      },
+      {
+        "parliament_id": 4249,
+        "lobbywatch_id": 364,
+        "ties": 39
+      },
+      {
+        "parliament_id": 4252,
+        "lobbywatch_id": 369,
+        "ties": 43
+      },
+      {
+        "parliament_id": 4253,
+        "lobbywatch_id": 383,
+        "ties": 39
+      },
+      {
+        "parliament_id": 4254,
+        "lobbywatch_id": 388,
+        "ties": 72
+      },
+      {
+        "parliament_id": 4255,
+        "lobbywatch_id": 389,
+        "ties": 22
+      },
+      {
+        "parliament_id": 4256,
+        "lobbywatch_id": 390,
+        "ties": 47
+      },
+      {
+        "parliament_id": 4257,
+        "lobbywatch_id": 392,
+        "ties": 25
+      },
+      {
+        "parliament_id": 4259,
+        "lobbywatch_id": 393,
+        "ties": 49
+      },
+      {
+        "parliament_id": 4260,
+        "lobbywatch_id": 395,
+        "ties": 25
+      },
+      {
+        "parliament_id": 4261,
+        "lobbywatch_id": 356,
+        "ties": 31
+      },
+      {
+        "parliament_id": 4262,
+        "lobbywatch_id": 347,
+        "ties": 22
+      },
+      {
+        "parliament_id": 4263,
+        "lobbywatch_id": 376,
+        "ties": 22
+      },
+      {
+        "parliament_id": 4265,
+        "lobbywatch_id": 374,
+        "ties": 45
+      },
+      {
+        "parliament_id": 4266,
+        "lobbywatch_id": 360,
+        "ties": 14
+      },
+      {
+        "parliament_id": 4267,
+        "lobbywatch_id": 348,
+        "ties": 43
+      },
+      {
+        "parliament_id": 4268,
+        "lobbywatch_id": 396,
+        "ties": 24
+      },
+      {
+        "parliament_id": 4270,
+        "lobbywatch_id": 398,
+        "ties": 22
+      },
+      {
+        "parliament_id": 4271,
+        "lobbywatch_id": 399,
+        "ties": 15
+      },
+      {
+        "parliament_id": 4272,
+        "lobbywatch_id": 403,
+        "ties": 28
+      },
+      {
+        "parliament_id": 4275,
+        "lobbywatch_id": 404,
+        "ties": 25
+      },
+      {
+        "parliament_id": 4278,
+        "lobbywatch_id": 367,
+        "ties": 54
+      },
+      {
+        "parliament_id": 4280,
+        "lobbywatch_id": 410,
+        "ties": 63
+      },
+      {
+        "parliament_id": 4281,
+        "lobbywatch_id": 378,
+        "ties": 54
+      },
+      {
+        "parliament_id": 4282,
+        "lobbywatch_id": 414,
+        "ties": 19
+      },
+      {
+        "parliament_id": 4283,
+        "lobbywatch_id": 416,
+        "ties": 44
+      },
+      {
+        "parliament_id": 4284,
+        "lobbywatch_id": 417,
+        "ties": 33
+      },
+      {
+        "parliament_id": 4285,
+        "lobbywatch_id": 379,
+        "ties": 30
+      },
+      {
+        "parliament_id": 4286,
+        "lobbywatch_id": 346,
+        "ties": 37
+      },
+      {
+        "parliament_id": 4287,
+        "lobbywatch_id": 418,
+        "ties": 42
+      },
+      {
+        "parliament_id": 4288,
+        "lobbywatch_id": 349,
+        "ties": 26
+      },
+      {
+        "parliament_id": 4289,
+        "lobbywatch_id": 350,
+        "ties": 11
+      },
+      {
+        "parliament_id": 4290,
+        "lobbywatch_id": 353,
+        "ties": 29
+      },
+      {
+        "parliament_id": 4292,
+        "lobbywatch_id": 419,
+        "ties": 20
+      },
+      {
+        "parliament_id": 4293,
+        "lobbywatch_id": 387,
+        "ties": 36
+      },
+      {
+        "parliament_id": 4295,
+        "lobbywatch_id": 370,
+        "ties": 31
+      },
+      {
+        "parliament_id": 4296,
+        "lobbywatch_id": 361,
+        "ties": 46
+      },
+      {
+        "parliament_id": 4298,
+        "lobbywatch_id": 386,
+        "ties": 54
+      },
+      {
+        "parliament_id": 4303,
+        "lobbywatch_id": 406,
+        "ties": 33
+      },
+      {
+        "parliament_id": 4305,
+        "lobbywatch_id": 363,
+        "ties": 27
+      },
+      {
+        "parliament_id": 4306,
+        "lobbywatch_id": 381,
+        "ties": 47
+      },
+      {
+        "parliament_id": 4309,
+        "lobbywatch_id": 400,
+        "ties": 32
+      },
+      {
+        "parliament_id": 4310,
+        "lobbywatch_id": 391,
+        "ties": 37
+      },
+      {
+        "parliament_id": 4312,
+        "lobbywatch_id": 420,
+        "ties": 18
+      },
+      {
+        "parliament_id": 4313,
+        "lobbywatch_id": 415,
+        "ties": 57
+      },
+      {
+        "parliament_id": 4314,
+        "lobbywatch_id": 394,
+        "ties": 19
+      },
+      {
+        "parliament_id": 4315,
+        "lobbywatch_id": 424,
+        "ties": 28
+      },
+      {
+        "parliament_id": 4317,
+        "lobbywatch_id": 425,
+        "ties": 16
+      },
+      {
+        "parliament_id": 4318,
+        "lobbywatch_id": 426,
+        "ties": 29
+      },
+      {
+        "parliament_id": 4319,
+        "lobbywatch_id": 427,
+        "ties": 19
+      },
+      {
+        "parliament_id": 4320,
+        "lobbywatch_id": 428,
+        "ties": 13
+      },
+      {
+        "parliament_id": 4323,
+        "lobbywatch_id": 431,
+        "ties": 24
+      },
+      {
+        "parliament_id": 4324,
+        "lobbywatch_id": 430,
+        "ties": 46
+      },
+      {
+        "parliament_id": 4325,
+        "lobbywatch_id": 429,
+        "ties": 39
+      },
+      {
+        "parliament_id": 4326,
+        "lobbywatch_id": 432,
+        "ties": 23
+      },
+      {
+        "parliament_id": 4327,
+        "lobbywatch_id": 433,
+        "ties": 38
+      },
+      {
+        "parliament_id": 4329,
+        "lobbywatch_id": 436,
+        "ties": 17
+      },
+      {
+        "parliament_id": 4331,
+        "lobbywatch_id": 437,
+        "ties": 44
+      },
+      {
+        "parliament_id": 4332,
+        "lobbywatch_id": 438,
+        "ties": 27
+      },
+      {
+        "parliament_id": 4333,
+        "lobbywatch_id": 439,
+        "ties": 41
+      },
+      {
+        "parliament_id": 4334,
+        "lobbywatch_id": 440,
+        "ties": 3
+      },
+      {
+        "parliament_id": 4335,
+        "lobbywatch_id": 441,
+        "ties": 45
+      },
+      {
+        "parliament_id": 10801,
+        "lobbywatch_id": 454,
+        "ties": 24
+      },
+      {
+        "parliament_id": 10802,
+        "lobbywatch_id": 480,
+        "ties": 27
+      },
+      {
+        "parliament_id": 10803,
+        "lobbywatch_id": 463,
+        "ties": 12
+      },
+      {
+        "parliament_id": 10804,
+        "lobbywatch_id": 455,
+        "ties": 33
+      },
+      {
+        "parliament_id": 10805,
+        "lobbywatch_id": 456,
+        "ties": 19
+      },
+      {
+        "parliament_id": 10806,
+        "lobbywatch_id": 495,
+        "ties": 27
+      },
+      {
+        "parliament_id": 10807,
+        "lobbywatch_id": 474,
+        "ties": 23
+      },
+      {
+        "parliament_id": 10808,
+        "lobbywatch_id": 493,
+        "ties": 19
+      },
+      {
+        "parliament_id": 10809,
+        "lobbywatch_id": 475,
+        "ties": 22
+      },
+      {
+        "parliament_id": 10810,
+        "lobbywatch_id": 442,
+        "ties": 33
+      },
+      {
+        "parliament_id": 10811,
+        "lobbywatch_id": 446,
+        "ties": 26
+      },
+      {
+        "parliament_id": 10812,
+        "lobbywatch_id": 443,
+        "ties": 23
+      },
+      {
+        "parliament_id": 10813,
+        "lobbywatch_id": 465,
+        "ties": 25
+      },
+      {
+        "parliament_id": 10814,
+        "lobbywatch_id": 478,
+        "ties": 24
+      },
+      {
+        "parliament_id": 10815,
+        "lobbywatch_id": 471,
+        "ties": 33
+      },
+      {
+        "parliament_id": 10816,
+        "lobbywatch_id": 445,
+        "ties": 37
+      },
+      {
+        "parliament_id": 10817,
+        "lobbywatch_id": 469,
+        "ties": 24
+      },
+      {
+        "parliament_id": 10818,
+        "lobbywatch_id": 461,
+        "ties": 28
+      },
+      {
+        "parliament_id": 10819,
+        "lobbywatch_id": 467,
+        "ties": 23
+      },
+      {
+        "parliament_id": 10820,
+        "lobbywatch_id": 460,
+        "ties": 9
+      },
+      {
+        "parliament_id": 10821,
+        "lobbywatch_id": 484,
+        "ties": 15
+      },
+      {
+        "parliament_id": 10822,
+        "lobbywatch_id": 457,
+        "ties": 35
+      },
+      {
+        "parliament_id": 10823,
+        "lobbywatch_id": 450,
+        "ties": 16
+      },
+      {
+        "parliament_id": 10824,
+        "lobbywatch_id": 447,
+        "ties": 10
+      },
+      {
+        "parliament_id": 10825,
+        "lobbywatch_id": 494,
+        "ties": 12
+      },
+      {
+        "parliament_id": 10826,
+        "lobbywatch_id": 487,
+        "ties": 40
+      },
+      {
+        "parliament_id": 10827,
+        "lobbywatch_id": 459,
+        "ties": 25
+      },
+      {
+        "parliament_id": 10828,
+        "lobbywatch_id": 449,
+        "ties": 13
+      },
+      {
+        "parliament_id": 10829,
+        "lobbywatch_id": 470,
+        "ties": 13
+      },
+      {
+        "parliament_id": 10830,
+        "lobbywatch_id": 444,
+        "ties": 25
+      },
+      {
+        "parliament_id": 10831,
+        "lobbywatch_id": 451,
+        "ties": 21
+      },
+      {
+        "parliament_id": 10832,
+        "lobbywatch_id": 452,
+        "ties": 22
+      },
+      {
+        "parliament_id": 10833,
+        "lobbywatch_id": 448,
+        "ties": 22
+      },
+      {
+        "parliament_id": 10834,
+        "lobbywatch_id": 453,
+        "ties": 32
+      },
+      {
+        "parliament_id": 10835,
+        "lobbywatch_id": 473,
+        "ties": 13
+      },
+      {
+        "parliament_id": 10836,
+        "lobbywatch_id": 479,
+        "ties": 20
+      },
+      {
+        "parliament_id": 10838,
+        "lobbywatch_id": 496,
+        "ties": 11
+      },
+      {
+        "parliament_id": 10839,
+        "lobbywatch_id": 483,
+        "ties": 9
+      },
+      {
+        "parliament_id": 10840,
+        "lobbywatch_id": 481,
+        "ties": 14
+      },
+      {
+        "parliament_id": 10841,
+        "lobbywatch_id": 489,
+        "ties": 21
+      },
+      {
+        "parliament_id": 10842,
+        "lobbywatch_id": 482,
+        "ties": 24
+      },
+      {
+        "parliament_id": 10843,
+        "lobbywatch_id": 488,
+        "ties": 19
+      },
+      {
+        "parliament_id": 10844,
+        "lobbywatch_id": 477,
+        "ties": 15
+      },
+      {
+        "parliament_id": 10845,
+        "lobbywatch_id": 466,
+        "ties": 11
+      },
+      {
+        "parliament_id": 10846,
+        "lobbywatch_id": 497,
+        "ties": 17
+      },
+      {
+        "parliament_id": 10847,
+        "lobbywatch_id": 491,
+        "ties": 19
+      },
+      {
+        "parliament_id": 10848,
+        "lobbywatch_id": 458,
+        "ties": 18
+      },
+      {
+        "parliament_id": 10849,
+        "lobbywatch_id": 462,
+        "ties": 52
+      },
+      {
+        "parliament_id": 10850,
+        "lobbywatch_id": 468,
+        "ties": 9
+      },
+      {
+        "parliament_id": 10851,
+        "lobbywatch_id": 498,
+        "ties": 31
+      },
+      {
+        "parliament_id": 10852,
+        "lobbywatch_id": 485,
+        "ties": 19
+      },
+      {
+        "parliament_id": 11404,
+        "lobbywatch_id": 490,
+        "ties": 16
+      },
+      {
+        "parliament_id": 11505,
+        "lobbywatch_id": 472,
+        "ties": 31
+      },
+      {
+        "parliament_id": 11506,
+        "lobbywatch_id": 486,
+        "ties": 30
+      },
+      {
+        "parliament_id": 11507,
+        "lobbywatch_id": 476,
+        "ties": 21
+      },
+      {
+        "parliament_id": 11508,
+        "lobbywatch_id": 464,
+        "ties": 29
+      },
+      {
+        "parliament_id": 14105,
+        "lobbywatch_id": 499,
+        "ties": 24
+      },
+      {
+        "parliament_id": 14803,
+        "lobbywatch_id": 500,
+        "ties": 9
+      },
+      {
+        "parliament_id": 14809,
+        "lobbywatch_id": 501,
+        "ties": 9
+      },
+      {
+        "parliament_id": 14810,
+        "lobbywatch_id": 502,
+        "ties": 10
+      },
+      {
+        "parliament_id": 15004,
+        "lobbywatch_id": 503,
+        "ties": 8
+      },
+      {
+        "parliament_id": 15304,
+        "lobbywatch_id": 504,
+        "ties": 11
+      },
+      {
+        "parliament_id": 15601,
+        "lobbywatch_id": 505,
+        "ties": 9
+      },
+      {
+        "parliament_id": 16109,
+        "lobbywatch_id": 506,
+        "ties": 9
+      },
+      {
+        "parliament_id": 16706,
+        "lobbywatch_id": 507,
+        "ties": 9
+      },
+      {
+        "parliament_id": 16804,
+        "lobbywatch_id": 511,
+        "ties": 21
+      },
+      {
+        "parliament_id": 16902,
+        "lobbywatch_id": 508,
+        "ties": 17
+      },
+      {
+        "parliament_id": 16905,
+        "lobbywatch_id": 509,
+        "ties": 5
+      },
+      {
+        "parliament_id": 17101,
+        "lobbywatch_id": 515,
+        "ties": 11
+      },
+      {
+        "parliament_id": 17201,
+        "lobbywatch_id": 512,
+        "ties": 19
+      },
+      {
+        "parliament_id": 17301,
+        "lobbywatch_id": 510,
+        "ties": 14
+      },
+      {
+        "parliament_id": 17401,
+        "lobbywatch_id": 513,
+        "ties": 12
+      },
+      {
+        "parliament_id": 17404,
+        "lobbywatch_id": 514,
+        "ties": 9
+      },
+      {
+        "parliament_id": 18110,
+        "lobbywatch_id": 516,
+        "ties": 14
+      }
+    ]
+  }
+}

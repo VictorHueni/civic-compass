@@ -42,6 +42,7 @@ import { checkPresidencies, stalePresidencies } from "./party-presidencies.ts";
 import { checkMedia, fingerprint, mediaSummary, staleMedia } from "./media.ts";
 import { runMediaRegister } from "./media-register.ts";
 import { runCampaignFinancing } from "./campaign-financing.ts";
+import { runLobbywatch } from "./lobbywatch.ts";
 import { checkFinancing, financingSummary } from "./financing.ts";
 import { checkInterests, interestsSummary } from "./interests.ts";
 import { readWorkbook } from "./xlsx.ts";
@@ -59,6 +60,7 @@ const HELP = `Outil local de la Boussole citoyenne.
   node tools/cli.ts media-fingerprint  lit un nom sur l'entrée standard et affiche son empreinte, pour un retrait (US-24)
   npm run media-register               écrit data/${DATA_FILES.media_register.file} (registre du commerce) et liste les différences avec data/${DATA_FILES.media_ownership.file}
   npm run campaign-financing           écrit data/${DATA_FILES.campaign_financing.file} (Contrôle fédéral des finances), retraits de data/${DATA_FILES.donor_removals.file} appliqués
+  npm run lobbywatch                   écrit data/${DATA_FILES.lobbywatch.file} (id et nombre de liens Lobbywatch des membres de data/${DATA_FILES.parliament.file})
 
 Options communes : --data DOSSIER (par défaut data/).`;
 
@@ -742,6 +744,21 @@ async function cmdCampaignFinancing(dataDir: string): Promise<number> {
 }
 
 /* ====================================================================== */
+/* lobbywatch                                                              */
+/* ====================================================================== */
+
+/** Reads data/parliament-current.json, writes data/lobbywatch.json (tools/lobbywatch.ts). */
+async function cmdLobbywatch(dataDir: string): Promise<number> {
+  const parliament = (JSON.parse(readFileSync(join(dataDir, DATA_FILES.parliament.file), "utf8")) as ParliamentFile).parliament;
+  return runLobbywatch(parliament, dataDir, {
+    fetch: (input, init) => fetch(input, { ...init, headers: { "User-Agent": USER_AGENT }, signal: AbortSignal.timeout(120_000) }),
+    today: new Date().toISOString().slice(0, 10),
+    write: (path, content) => writeFileSync(path, content),
+    log: (line) => console.log(line),
+  });
+}
+
+/* ====================================================================== */
 /* media-fingerprint                                                       */
 /* ====================================================================== */
 
@@ -795,6 +812,8 @@ async function main(): Promise<number> {
       return cmdMediaRegister(resolve(ROOT, values.data));
     case "campaign-financing":
       return cmdCampaignFinancing(resolve(ROOT, values.data));
+    case "lobbywatch":
+      return cmdLobbywatch(resolve(ROOT, values.data));
     default:
       console.error(`Commande inconnue « ${command} ».\n\n${HELP}`);
       return 2;

@@ -16,6 +16,7 @@
     "cantonal-parliaments": "node tools/cli.ts cantonal-parliaments",
     "media-register": "node tools/cli.ts media-register",
     "campaign-financing": "node tools/cli.ts campaign-financing",
+    "lobbywatch": "node tools/cli.ts lobbywatch",
     "test": "node --test tools/*.test.ts"
   },
   "devDependencies": {
