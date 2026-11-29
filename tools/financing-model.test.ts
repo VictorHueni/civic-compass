@@ -6,7 +6,7 @@
 import { strict as assert } from "node:assert";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { amount, chf, financingView, PRIVATE_DONOR } from "../src/site/financing-model.ts";
+import { amount, chf, donationsLeaveOn, financingView, PRIVATE_DONOR } from "../src/site/financing-model.ts";
 import type { CampaignFinancing, CampaignFinancingFile } from "../src/types.ts";
 
 const NBSP = " ";
@@ -94,4 +94,25 @@ test("a person is shown by first name and name; a removed donor as « une person
 
 test("an item the file does not hold says that the CDF published no declaration, with the retrieval date", () => {
   assert.deepEqual(financingView(REAL, "unknown"), { state: "none", retrieved_on: REAL.retrieved_on, source_page: REAL.source_page });
+});
+
+test("the donations leave five years after the earliest gift, never later than the CDF (OFipo art. 17, plan decision 3)", () => {
+  // The earliest given_on of 29.11.2026 is 2026-05-11 (item « armes »); the CDF publishes five years after receipt, which follows the gift.
+  assert.equal(donationsLeaveOn(REAL), "2031-05-11");
+});
+
+test("a gift of 29 February leaves on 28 February five years later, a day that exists", () => {
+  const f = copy();
+  f.items = f.items.slice(0, 1);
+  const first = f.items[0];
+  assert.ok(first);
+  first.donations = first.donations.slice(0, 1).map((d) => ({ ...d, given_on: "2028-02-29" }));
+  assert.equal(donationsLeaveOn(f), "2033-02-28");
+});
+
+test("a financing without donations has no date to leave on", () => {
+  const f = copy();
+  for (const i of f.items) i.donations = [];
+  assert.equal(donationsLeaveOn(f), null);
+  assert.equal(donationsLeaveOn({ ...f, items: [] }), null);
 });

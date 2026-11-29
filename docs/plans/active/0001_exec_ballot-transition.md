@@ -52,7 +52,7 @@ Principles:
 6. **The site keeps working from disk.** The kept ballots are bundled at build time; `dist/index.html` works opened from disk with the network cut after every milestone (goal 4).
 
 **Overall Status:** in-progress
-**Current Increment:** 02
+**Current Increment:** 03
 
 ## Increment Plan
 
@@ -89,7 +89,9 @@ Exit criteria:
 
 ### Increment 02: The date the donations leave
 
-**Status:** pending
+**Status:** done
+
+As built (2026-11-29): the date on the committed file is a literal, « 2031-05-11 » (earliest `given_on` 2026-05-11, item `armes`), not recomputed by the test, so that it cannot agree with the code by construction. The case without donations passed on first run, its branch written in slice 1 because TypeScript requires handling an empty list; a mutation (the branch returning a date) turned it red, so it guards the branch.
 
 Scope:
 
