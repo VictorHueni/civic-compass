@@ -42,7 +42,9 @@ import { checkPresidencies, stalePresidencies } from "./party-presidencies.ts";
 import { checkMedia, fingerprint, mediaSummary, staleMedia } from "./media.ts";
 import { runMediaRegister } from "./media-register.ts";
 import { runCampaignFinancing } from "./campaign-financing.ts";
+import { checkLobbywatch, runLobbywatch } from "./lobbywatch.ts";
 import { checkFinancing, financingSummary } from "./financing.ts";
+import { checkInterests, interestsSummary } from "./interests.ts";
 import { readWorkbook } from "./xlsx.ts";
 import { checkFile, entryLabel, isPlainObject, Report } from "./schema.ts";
 
@@ -58,6 +60,7 @@ const HELP = `Outil local de la Boussole citoyenne.
   node tools/cli.ts media-fingerprint  lit un nom sur l'entrée standard et affiche son empreinte, pour un retrait (US-24)
   npm run media-register               écrit data/${DATA_FILES.media_register.file} (registre du commerce) et liste les différences avec data/${DATA_FILES.media_ownership.file}
   npm run campaign-financing           écrit data/${DATA_FILES.campaign_financing.file} (Contrôle fédéral des finances), retraits de data/${DATA_FILES.donor_removals.file} appliqués
+  npm run lobbywatch                   écrit data/${DATA_FILES.lobbywatch.file} (id et nombre de liens Lobbywatch des membres de data/${DATA_FILES.parliament.file})
 
 Options communes : --data DOSSIER (par défaut data/).`;
 
@@ -147,7 +150,7 @@ function checkConsistency(d: Referential): string[] {
     }
   });
 
-  for (const e of checkParliament(d.parliament, abbrs)) report.add([`data/${DATA_FILES.parliament.file}`], e);
+  for (const e of [...checkParliament(d.parliament, abbrs), ...checkInterests(d.parliament)]) report.add([`data/${DATA_FILES.parliament.file}`], e);
   for (const e of checkCantonalParliaments(d.cantonal_parliaments, d.territories, d.parties)) {
     report.add([`data/${DATA_FILES.cantonal_parliaments.file}`], e);
   }
@@ -157,6 +160,7 @@ function checkConsistency(d: Referential): string[] {
   for (const e of checkPresidencies(d.parties)) report.add(["data/parties.json"], e);
   for (const e of checkMedia(d.media_ownership, d.territories)) report.add([`data/${DATA_FILES.media_ownership.file}`], e);
   for (const e of checkFinancing(d.campaign_financing, d.ballot, d.donor_removals)) report.add([`data/${DATA_FILES.campaign_financing.file}`], e);
+  for (const e of checkLobbywatch(d.lobbywatch, d.parliament).errors) report.add([`data/${DATA_FILES.lobbywatch.file}`], e);
 
   // Entries the site links to by id (src/site/links.ts).
   // The site shows only verified links, so an entry it links to directly must be verified.
@@ -186,14 +190,19 @@ function cmdCheck(dataDir: string): number {
   console.log(
     `Référentiel valide : ${d.territories.length} territoires, ${d.parties.length} partis, ${d.state_sites.length} sites officiels, ` +
       `${d.tools.length} outils, ${d.ballot.items.length} objets en votation, ` +
-      `Parlement au ${d.parliament.retrieved_on} (${parliamentSummary(d.parliament)}), ` +
+      `Parlement au ${d.parliament.retrieved_on} (${parliamentSummary(d.parliament)} ; ${interestsSummary(d.parliament)}), ` +
       `parlements cantonaux au ${d.cantonal_parliaments.retrieved_on} (${cantonalSummary(d.cantonal_parliaments, d.territories, d.parties)}), ` +
       `gouvernements cantonaux (${governmentsSummary(d.cantonal_governments)}), ` +
       `présidences de parti (${d.parties.filter((p) => p.facts?.presidency).length}), ` +
       `médias (${mediaSummary(d.media_ownership)}), ` +
-      `financement des campagnes ${financingSummary(d.campaign_financing)}.`,
+      `financement des campagnes ${financingSummary(d.campaign_financing)}, ` +
+      `Lobbywatch au ${d.lobbywatch.retrieved_on} : ${d.lobbywatch.members.length} membres.`,
   );
   const today = new Date().toISOString().slice(0, 10);
+  const unmatched = checkLobbywatch(d.lobbywatch, d.parliament).notices;
+  if (unmatched.length) {
+    console.log(`\nAvis (ne bloque pas) : Parlement et Lobbywatch ne correspondent pas, relancer « npm run lobbywatch » après « npm run parliament » :\n` + unmatched.join("\n"));
+  }
   const stale = staleMembers(d.cantonal_governments, today);
   if (stale.length) {
     console.log(`\nAvis (ne bloque pas) : fiches de gouvernement vérifiées il y a plus de ${STALE_AFTER_DAYS} jours, à revérifier sur la page officielle :\n` + stale.join("\n"));
@@ -441,7 +450,10 @@ const PARLIAMENT = {
   license:
     "Conditions des Services Web du Parlement : source « Services du Parlement de l'Assemblée fédérale, Berne » et date de téléchargement affichées, " +
     "contenu des données inchangé, reproduction non présentée comme une publication officielle",
-  /** Fields asked for: name, council, party, canton and Federal Council function only (no photo, address or date of birth, ruling 7). */
+  /**
+   * Fields asked for: name, council, party, canton and Federal Council function (no photo, address or date of birth, ruling 7),
+   * and the declared interest ties without their dates (PRD-0001 US-30).
+   */
   include: [
     "id",
     "firstName",
@@ -453,6 +465,12 @@ const PARLIAMENT = {
     "activeFederalCouncilMandates.department.name",
     "activeFederalCouncilMandates.function.key",
     "activeFederalCouncilMandates.function.name",
+    "activeInterests.designation",
+    "activeInterests.legalForm.name",
+    "activeInterests.function.name",
+    "activeInterests.body.name",
+    "activeInterests.isPaid",
+    "activeInterests.isAuthorityRepresentation",
   ],
   pageSize: 300, // the API's maximum
   keyFile: join(homedir(), ".config", "civic-compass", "env"),
@@ -588,7 +606,10 @@ async function cmdParliament(dataDir: string): Promise<number> {
   }
   const parliament = (output as unknown as ParliamentFile).parliament;
   const parties = JSON.parse(readFileSync(join(dataDir, DATA_FILES.parties.file), "utf8")) as { parties: { territory: string; abbr: string }[] };
-  const errors = checkParliament(parliament, new Set(parties.parties.filter((p) => p.territory === "CH").map((p) => p.abbr)));
+  const errors = [
+    ...checkParliament(parliament, new Set(parties.parties.filter((p) => p.territory === "CH").map((p) => p.abbr))),
+    ...checkInterests(parliament),
+  ];
   if (errors.length) {
     console.error(errors.join("\n"));
     console.error(`\nComposition inattendue : rien n'est écrit.`);
@@ -729,6 +750,21 @@ async function cmdCampaignFinancing(dataDir: string): Promise<number> {
 }
 
 /* ====================================================================== */
+/* lobbywatch                                                              */
+/* ====================================================================== */
+
+/** Reads data/parliament-current.json, writes data/lobbywatch.json (tools/lobbywatch.ts). */
+async function cmdLobbywatch(dataDir: string): Promise<number> {
+  const parliament = (JSON.parse(readFileSync(join(dataDir, DATA_FILES.parliament.file), "utf8")) as ParliamentFile).parliament;
+  return runLobbywatch(parliament, dataDir, {
+    fetch: (input, init) => fetch(input, { ...init, headers: { "User-Agent": USER_AGENT }, signal: AbortSignal.timeout(120_000) }),
+    today: new Date().toISOString().slice(0, 10),
+    write: (path, content) => writeFileSync(path, content),
+    log: (line) => console.log(line),
+  });
+}
+
+/* ====================================================================== */
 /* media-fingerprint                                                       */
 /* ====================================================================== */
 
@@ -782,6 +818,8 @@ async function main(): Promise<number> {
       return cmdMediaRegister(resolve(ROOT, values.data));
     case "campaign-financing":
       return cmdCampaignFinancing(resolve(ROOT, values.data));
+    case "lobbywatch":
+      return cmdLobbywatch(resolve(ROOT, values.data));
     default:
       console.error(`Commande inconnue « ${command} ».\n\n${HELP}`);
       return 2;

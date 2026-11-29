@@ -15,6 +15,7 @@ const person = (firstName: string, lastName: string, canton: string, label: stri
   party: { shortName: label },
   canton: { abbreviation: canton },
   activeFederalCouncilMandates: [],
+  activeInterests: [],
 });
 const persons = [
   person("Zoé", "Martin", "VD", "PLR"),

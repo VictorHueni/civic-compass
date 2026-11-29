@@ -82,6 +82,16 @@
           "note": "redirige toujours vers /de/, version française sous /fr/"
         }
       ]
+    },
+    {
+      "id": "lobbywatch",
+      "name": "Lobbywatch",
+      "description": "Association indépendante qui recense les liens d'intérêts des parlementaires fédéraux, déclarés au Parlement ou non.",
+      "url": "https://daten.lobbywatch.ch/fr/parlamentarier",
+      "status": "verified",
+      "checked_on": "2026-11-29",
+      "evidence": "Titre de la page : Parlementaires – Lobbywatch.ch ; liste des parlementaires fédéraux par canton, en français (rendu dans Chromium sans tête)",
+      "previous_urls": []
     }
   ]
 }

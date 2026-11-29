@@ -51,6 +51,9 @@ export function checkValue(value: unknown, rule: Rule, name: string, where: stri
     case "number":
       if (typeof value !== "number" || !Number.isFinite(value)) report.add(where, `« ${name} » doit être un nombre, trouvé ${show(value)}`);
       return;
+    case "boolean":
+      if (typeof value !== "boolean") report.add(where, `« ${name} » doit être true ou false, trouvé ${show(value)}`);
+      return;
     case "date":
       if (typeof value !== "string" || !isRealDate(value)) report.add(where, `« ${name} » doit être une date AAAA-MM-JJ, trouvé ${show(value)}`);
       return;

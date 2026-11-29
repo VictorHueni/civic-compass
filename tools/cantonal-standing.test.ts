@@ -46,6 +46,7 @@ const person = (council: string, canton: string, label: string): ParliamentPerso
   party: { shortName: label },
   canton: { abbreviation: canton },
   activeFederalCouncilMandates: [],
+  activeInterests: [],
 });
 const parliament = {
   attribution: "Source : Parlement",
