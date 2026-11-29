@@ -268,9 +268,10 @@ Taken on mockups with real data ([canvas](https://claude.ai/artifact/7KRYhRJiiwA
 
 Decision 3 (reuse of Lobbywatch's sectors on the Lobbies page) remained open until 2026-11-29.
 
-### Owner ruling (2026-11-29)
+### Owner rulings (2026-11-29)
 
 6. **Lobbywatch's place (decision 3): its sectors are reused, credited.** The Lobbies page shows Lobbywatch's 14 sectors with its counts of ties per sector (and how many are paid), each sector linking to its Lobbywatch page, with « Source : Lobbywatch.ch », the export date and CC BY-SA 4.0 next to that content, which then falls under that licence. Material shown: the Lobbies artboard of the [canvas](https://claude.ai/artifact/7KRYhRJiiwAGCxzKewia1g) (14 sectors from the export of 18.11.2026, the badge counts of 2.11.2026). Reason given with the recommendation: without the counts, the page would add little to a link. Lobbywatch's own ratings (effectiveness, disclosure) stay off the site (PRD-0001 §3). The Lobbies page's stories are still to write in PRD-0001.
+7. **Past ballots keep their financing (amends ruling 5).** "J'aime bien garder l'historique, notamment des dons." A past ballot stays on the site with its items, recommendations and financing, donors who are persons included, for five years after the vote, the period during which the CDF itself publishes the data (OFipo art. 17, Q3); after that its donations leave the site. A removal by fingerprint applies to every kept ballot. Material shown: US-27's fourth criterion (no donor longer than five years), ruling 5's "the financing leaving the site once the ballot is past", OFipo art. 17. Specified in PRD-0001 US-32.
 
 ### Open items (to file once the ledger exists)
 
@@ -339,3 +340,4 @@ _(empty until Mode 4 Freeze)_
 | 2026-11-19 | Victor Hueni (Claude) | Fill | Owner rulings 4 (order of phase 2) and 5 (donors who are persons are named) recorded; stories US-26 to US-31 written in PRD-0001. |
 | 2026-11-29 | Victor Hueni (Claude) | Fill | From Plan-0001-interests, delivered: §Q1 corrected, the Lobbywatch match key is `parlament_biografie_id` (the API's person id), not `parlament_number`; §Q2 completed, the new API called on 2026-11-19 (1,979 ties, `isPaid`, no register update date) and the open item on it closed. Status unchanged: Draft while decision 3 of the Recommendation (Lobbywatch sectors on the Lobbies page) is open. |
 | 2026-11-29 | Victor Hueni (Claude) | Fill | Owner ruling 6 recorded: decision 3 settled, Lobbywatch's sectors and counts reused on the Lobbies page under CC BY-SA 4.0, credited. All four owner decisions are now taken; the status stays Draft until the Lobbies page's stories cite it. |
+| 2026-11-29 | Victor Hueni (Claude) | Fill | Owner ruling 7 recorded: past ballots keep their financing, donors included, for five years after the vote (amends ruling 5); PRD-0001 US-32 written, US-27's fourth criterion amended. |
