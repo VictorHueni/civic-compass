@@ -50,7 +50,7 @@ Principles:
 6. **The site keeps working from disk.** The data is bundled at build time; `dist/index.html` works opened from disk with the network cut after every milestone (goal 4).
 
 **Overall Status:** in-progress
-**Current Increment:** 05
+**Current Increment:** 06
 
 ## Increment Plan
 
@@ -178,7 +178,9 @@ Exit criteria:
 
 ### Increment 05: What the view shows
 
-**Status:** pending
+**Status:** done
+
+As built (2026-11-29): `interestsView` gives a `summary` that keeps « au Parlement » in the singular too (« 1 lien déclaré au Parlement, dont 0 rémunéré »), and the « none » state for `activeInterests: null` as well as an empty list (only persons outside the councils have `null`). The persons are built in the test, the mockup's member with her four ties as the API returned them on 2026-11-29, since the counts of the committed files change every week. A seventh case checks that the person's own list is not reordered.
 
 Scope:
 
