@@ -85,6 +85,8 @@ export function mainLabel(parliament: Parliament, abbr: string): string | null {
 
 /** One member in the list a legend line opens. */
 export interface GroupMember {
+  /** The person's id in the API, to open that member's declared ties (US-29). */
+  id: number;
   name: string;
   canton: string;
   /** The API label when it is not the party's main one ("PLD"), always for "Autres"; null otherwise. */
@@ -101,7 +103,7 @@ export function groupMembers(parliament: Parliament, persons: ParliamentPerson[]
   return persons
     .filter((p) => groupOf(parliament, p, order) === abbr)
     .sort((a, b) => canton(a).localeCompare(canton(b)) || a.lastName.localeCompare(b.lastName, "fr") || a.firstName.localeCompare(b.firstName, "fr"))
-    .map((p) => ({ name: p.firstName + " " + p.lastName, canton: canton(p), label: partyLabel(p) === main ? null : partyLabel(p) }));
+    .map((p) => ({ id: p.id, name: p.firstName + " " + p.lastName, canton: canton(p), label: partyLabel(p) === main ? null : partyLabel(p) }));
 }
 
 /** "Eva Keller (GE)", "Paul Roux (BS, PLD)", "Max Frei (SH, sans parti)". */

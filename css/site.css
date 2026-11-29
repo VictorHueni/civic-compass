@@ -287,6 +287,26 @@ footer.site-footer p{margin:0 0 8px;max-width:75ch}
 .member__dept{font-size:.92rem}
 .member__role{font-size:.8rem;color:var(--cc-muted);font-family:Font-Bold,Hind,Fallback-font,sans-serif}
 .member__role--first{color:var(--cc-accent)}
+.member__btn{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-height:44px;margin:0;padding:0;border:0;background:none;font:inherit;color:inherit;text-align:left;cursor:pointer}
+.member__btn::after{content:"▾";flex:none;color:var(--cc-muted)}
+.member__btn[aria-expanded="true"]{font-family:Font-Bold,Hind,Fallback-font,sans-serif}
+.member__btn[aria-expanded="true"]::after{content:"▴"}
+.members--compact .member:has(.member__btn){padding:0}
+.member__ties{display:flex;flex-direction:column;gap:8px;padding:4px 0 14px;font-size:.92rem}
+.member__ties h5{margin:0;font-family:Font-Bold,Hind,Fallback-font,sans-serif;font-size:1rem;font-weight:400}
+.member__ties p{margin:0}
+.ties{list-style:none;margin:0;padding:0}
+.tie{display:flex;flex-direction:column;gap:2px;padding:8px 0;border-bottom:1px solid var(--cc-border)}
+.tie__org{font-family:Font-Bold,Hind,Fallback-font,sans-serif;overflow-wrap:anywhere}
+.tie__meta{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:.85rem;color:var(--cc-muted)}
+.tie__meta>span:first-child{min-width:0;overflow-wrap:anywhere}
+.tie__badge{flex:none;padding:1px 8px;border-radius:10px;font-family:Font-Bold,Hind,Fallback-font,sans-serif;font-size:.8rem;white-space:nowrap}
+.tie__badge--paid{background:var(--color-primary-100);color:var(--color-primary-800)}
+.tie__badge--unpaid{background:var(--cc-surface);color:var(--cc-text)}
+.ties__note{font-size:.8rem;color:var(--cc-muted)}
+.ties__further{display:flex;flex-direction:column;gap:8px;padding:12px;background:var(--cc-surface);border-radius:6px}
+.ties__btn,.ties__btn:visited{display:flex;align-items:center;justify-content:center;min-height:44px;border:1px solid var(--cc-accent);border-radius:6px;background:#fff;color:var(--cc-accent);font-family:Font-Bold,Hind,Fallback-font,sans-serif;text-decoration:none}
+.ties__btn:hover{color:var(--color-primary-800);border-color:var(--color-primary-800)}
 .seat-arc{display:block;width:100%;max-width:480px;height:auto;margin:4px auto 8px}
 .seat-arc path{stroke:#fff;stroke-width:1.5}
 .seat-arc__total{font-family:Font-Bold,Hind,Fallback-font,sans-serif;font-size:30px;fill:var(--cc-text)}

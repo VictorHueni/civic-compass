@@ -4,10 +4,12 @@
  * and the Council of States, current composition. A canton (US-14): its government (kept by hand,
  * each member sourced; no section until a canton has one), its Grand Conseil as elected (OFS, year
  * of the election) and its members of the two federal chambers. Every figure carries its source and date.
- * On the Confederation page, a legend line of a chamber, or its sector, lists that group's members (US-19).
+ * On the Confederation page, a legend line of a chamber, or its sector, lists that group's members (US-19),
+ * and a member of that list opens their declared ties (US-29).
  */
 import { $, escapeHtml as esc, host, swissDate } from "./dom.ts";
 import { ofCanton, onRender, scope } from "./app.ts";
+import { interestsPanel } from "./interests.ts";
 import { STATE_SITE_IDS } from "./links.ts";
 import { cantonalGovernments, cantonalParliaments, cantons, federal, parliament, stateSiteUrl } from "./referential.ts";
 import { EIGHTH_COLOUR, OTHERS_COLOUR, hasColour, partyColour } from "./party-colours.ts";
@@ -253,16 +255,49 @@ function toggleGroup(council: Council, key: string, fromSector: boolean): void {
   const members = groupMembers(parliament, membersOf(parliament, council), key === OTHERS_KEY ? null : key, ORDER);
   const name = button.querySelector("span")?.textContent ?? "";
   box.innerHTML = "<h4>" + esc(name) + " (" + members.length + ")</h4>" +
-    '<ul class="members members--compact">' + members.map((m) => '<li class="member">' + esc(memberLine(m)) + "</li>").join("") + "</ul>";
+    '<ul class="members members--compact">' +
+    members
+      .map(
+        (m) =>
+          '<li class="member"><button type="button" class="member__btn" data-member="' + m.id + '" aria-expanded="false" aria-controls="ties-' + m.id + '">' +
+          esc(memberLine(m)) + '</button><div class="member__ties" id="ties-' + m.id + '" hidden></div></li>',
+      )
+      .join("") +
+    "</ul>";
   box.hidden = false;
   // A sector sits above the legend: bring the list into view; a legend line is already next to it.
   if (fromSector) box.scrollIntoView({ block: "nearest", behavior: "smooth" });
+}
+
+/** Opens a member's declared ties right under their line, closing the one open in the same list; or closes them (US-29). */
+function toggleMember(button: HTMLButtonElement): void {
+  const list = button.closest(".members");
+  const id = Number(button.dataset.member);
+  const person = parliament.persons.find((p) => p.id === id);
+  if (!list || !person) return;
+  const open = button.getAttribute("aria-expanded") !== "true";
+  for (const b of list.querySelectorAll<HTMLButtonElement>(".member__btn[aria-expanded=\"true\"]")) {
+    b.setAttribute("aria-expanded", "false");
+    const panel = document.getElementById("ties-" + b.dataset.member);
+    if (panel) {
+      panel.hidden = true;
+      panel.innerHTML = "";
+    }
+  }
+  if (!open) return;
+  const panel = document.getElementById("ties-" + id);
+  if (!panel) return;
+  panel.innerHTML = interestsPanel(person);
+  panel.hidden = false;
+  button.setAttribute("aria-expanded", "true");
 }
 
 export function start(): void {
   onRender(render);
   render();
   $("institutions").addEventListener("click", (e) => {
+    const member = (e.target as Element).closest<HTMLButtonElement>(".member__btn");
+    if (member) return toggleMember(member);
     const target = (e.target as Element).closest<HTMLElement | SVGElement>("[data-council][data-group]");
     if (!target) return;
     toggleGroup(target.dataset.council as Council, target.dataset.group ?? "", !target.classList.contains("seat-legend__btn"));

@@ -59,6 +59,11 @@ test("a party with a regional label only under it keeps the main label silent", 
   assert.deepEqual(groupMembers(parliament, cn, "Verts", order).map(memberLine), ["Jon Muster (ZG)"]);
 });
 
+test("each member carries the person's id, so that a line can open that member's ties", () => {
+  const byName = new Map(cn.map((p) => [p.firstName + " " + p.lastName, p.id]));
+  for (const m of groupMembers(parliament, cn, "PLR", order)) assert.equal(m.id, byName.get(m.name), m.name);
+});
+
 test("only the persons given are listed", () => {
   assert.deepEqual(groupMembers(parliament, cn, "PS", order), []);
 });
