@@ -42,7 +42,7 @@ import { checkPresidencies, stalePresidencies } from "./party-presidencies.ts";
 import { checkMedia, fingerprint, mediaSummary, staleMedia } from "./media.ts";
 import { runMediaRegister } from "./media-register.ts";
 import { runCampaignFinancing } from "./campaign-financing.ts";
-import { runLobbywatch } from "./lobbywatch.ts";
+import { checkLobbywatch, runLobbywatch } from "./lobbywatch.ts";
 import { checkFinancing, financingSummary } from "./financing.ts";
 import { checkInterests, interestsSummary } from "./interests.ts";
 import { readWorkbook } from "./xlsx.ts";
@@ -160,6 +160,7 @@ function checkConsistency(d: Referential): string[] {
   for (const e of checkPresidencies(d.parties)) report.add(["data/parties.json"], e);
   for (const e of checkMedia(d.media_ownership, d.territories)) report.add([`data/${DATA_FILES.media_ownership.file}`], e);
   for (const e of checkFinancing(d.campaign_financing, d.ballot, d.donor_removals)) report.add([`data/${DATA_FILES.campaign_financing.file}`], e);
+  for (const e of checkLobbywatch(d.lobbywatch, d.parliament).errors) report.add([`data/${DATA_FILES.lobbywatch.file}`], e);
 
   // Entries the site links to by id (src/site/links.ts).
   // The site shows only verified links, so an entry it links to directly must be verified.
@@ -194,9 +195,14 @@ function cmdCheck(dataDir: string): number {
       `gouvernements cantonaux (${governmentsSummary(d.cantonal_governments)}), ` +
       `présidences de parti (${d.parties.filter((p) => p.facts?.presidency).length}), ` +
       `médias (${mediaSummary(d.media_ownership)}), ` +
-      `financement des campagnes ${financingSummary(d.campaign_financing)}.`,
+      `financement des campagnes ${financingSummary(d.campaign_financing)}, ` +
+      `Lobbywatch au ${d.lobbywatch.retrieved_on} : ${d.lobbywatch.members.length} membres.`,
   );
   const today = new Date().toISOString().slice(0, 10);
+  const unmatched = checkLobbywatch(d.lobbywatch, d.parliament).notices;
+  if (unmatched.length) {
+    console.log(`\nAvis (ne bloque pas) : Parlement et Lobbywatch ne correspondent pas, relancer « npm run lobbywatch » après « npm run parliament » :\n` + unmatched.join("\n"));
+  }
   const stale = staleMembers(d.cantonal_governments, today);
   if (stale.length) {
     console.log(`\nAvis (ne bloque pas) : fiches de gouvernement vérifiées il y a plus de ${STALE_AFTER_DAYS} jours, à revérifier sur la page officielle :\n` + stale.join("\n"));

@@ -3,9 +3,10 @@
  * members, so the tests hold no real name and need no network; the disk is replaced. Run: npm test.
  */
 import { strict as assert } from "node:assert";
+import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { DATA_FILES, type LobbywatchFile, type Parliament, type ParliamentPerson } from "../src/types.ts";
-import { EXPORT_URL, runLobbywatch } from "./lobbywatch.ts";
+import { DATA_FILES, type Lobbywatch, type LobbywatchFile, type LobbywatchMember, type Parliament, type ParliamentFile, type ParliamentPerson } from "../src/types.ts";
+import { checkLobbywatch, EXPORT_URL, runLobbywatch } from "./lobbywatch.ts";
 import { checkFile, Report } from "./schema.ts";
 import { zip, type Entry } from "./test-zip.ts";
 
@@ -116,4 +117,48 @@ test("an export without the members' file, or a member without parlament_biograf
     assert.deepEqual(writes, []);
     assert.ok(lines.some((l) => l.includes("réponse inattendue de Lobbywatch")), lines.join("\n"));
   }
+});
+
+/* ---------- Rules of `npm run check` (increment 04) ---------- */
+
+const lobbywatch = (members: LobbywatchMember[]): Lobbywatch => ({
+  source_page: "https://lobbywatch.ch/datenexport/",
+  request: EXPORT_URL,
+  attribution: "Lobbywatch.ch",
+  license: "CC BY-SA 4.0",
+  license_url: "https://creativecommons.org/licenses/by-sa/4.0/deed.fr",
+  retrieved_on: TODAY,
+  members,
+});
+
+test("checkLobbywatch passes on the committed files", () => {
+  const read = (f: string) => JSON.parse(readFileSync(new URL("../data/" + f, import.meta.url), "utf8"));
+  const result = checkLobbywatch((read(DATA_FILES.lobbywatch.file) as LobbywatchFile).lobbywatch, (read(DATA_FILES.parliament.file) as ParliamentFile).parliament);
+  assert.deepEqual(result.errors, []);
+});
+
+test("a duplicated id or a negative count fails", () => {
+  const { errors } = checkLobbywatch(
+    lobbywatch([
+      { parliament_id: 4001, lobbywatch_id: 11, ties: 3 },
+      { parliament_id: 4001, lobbywatch_id: 12, ties: 1 },
+      { parliament_id: 4002, lobbywatch_id: 12, ties: -1 },
+    ]),
+    PARLIAMENT,
+  );
+  assert.deepEqual(errors, [
+    "membre 4001 du Parlement en double",
+    "id Lobbywatch 12 en double",
+    "membre 4002 : nombre de liens négatif (-1)",
+  ]);
+});
+
+test("a member without a row, or a row without a current member, is a notice and never an error", () => {
+  const result = checkLobbywatch(lobbywatch([{ parliament_id: 4001, lobbywatch_id: 11, ties: 3 }, { parliament_id: 9999, lobbywatch_id: 13, ties: 1 }]), PARLIAMENT);
+  assert.deepEqual(result.errors, []);
+  assert.deepEqual(result.notices, [
+    "Luca Beispiel (4002) : pas de ligne dans data/lobbywatch.json",
+    "Léa Exemple (4003) : pas de ligne dans data/lobbywatch.json",
+    "ligne 9999 de data/lobbywatch.json : pas un membre actuel des conseils",
+  ]);
 });

@@ -50,7 +50,7 @@ Principles:
 6. **The site keeps working from disk.** The data is bundled at build time; `dist/index.html` works opened from disk with the network cut after every milestone (goal 4).
 
 **Overall Status:** in-progress
-**Current Increment:** 04
+**Current Increment:** 05
 
 ## Increment Plan
 
@@ -151,7 +151,9 @@ Prediction:
 
 ### Increment 04: Lobbywatch in the referential and its rules in `npm run check`
 
-**Status:** pending
+**Status:** done
+
+As built (2026-11-29): `checkLobbywatch` returns `{ errors, notices }`; the notice asks to rerun `npm run lobbywatch` after `npm run parliament`, proved on a copy of `data/` without Céline Amaudruz's row (notice printed, exit 0). The entry was checked in headless Chromium (page title « Parlementaires – Lobbywatch.ch », the federal members listed by canton in French). The check's line ends « Lobbywatch au 2026-11-29 : 246 membres ».
 
 Scope:
 
@@ -289,5 +291,5 @@ Exit criteria:
 
 | Milestone | Increments | Status | Coherent Outcome | Standalone Test Gate | Exit Criteria | Commit Guidance |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| M1: Generated data (US-30) | 01-04 | pending | `npm run parliament` writes each member's declared ties; `npm run lobbywatch` writes Lobbywatch's id and count per member; `npm run check` enforces their rules; Lobbywatch in the referential; no view yet | `npm test && npm run parliament && npm run lobbywatch && npm run check && npm run links` | 246 members with their ties and Lobbywatch's count; a failed fetch writes nothing; a missing list fails the check | `feat(interests): …`, PR "feat(interests): generate members' declared interests from the Parliament" |
+| M1: Generated data (US-30) | 01-04 | done | `npm run parliament` writes each member's declared ties; `npm run lobbywatch` writes Lobbywatch's id and count per member; `npm run check` enforces their rules; Lobbywatch in the referential; no view yet | `npm test && npm run parliament && npm run lobbywatch && npm run check && npm run links` | 246 members with their ties and Lobbywatch's count; a failed fetch writes nothing; a missing list fails the check | `feat(interests): …`, PR "feat(interests): generate members' declared interests from the Parliament" |
 | M2: The view (US-29) | 05-08 | pending | « Liens d'intérêts déclarés » under a member of a party's list, with « Aller plus loin » to Lobbywatch; the procedure written; the slice closed in the PRD and Research-0004 | `npm test && npm run check && npm run build`, from disk at 360 px | Céline Amaudruz matches the mockup's artboard 2; works offline; criteria ticked | PR "feat(interests): show a member's declared interests" |

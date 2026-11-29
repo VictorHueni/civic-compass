@@ -7,7 +7,7 @@
  * Messages are in French: the maintainers read them in French.
  */
 import { join } from "node:path";
-import { DATA_FILES, type LobbywatchFile, type LobbywatchMember, type Parliament } from "../src/types.ts";
+import { DATA_FILES, type Lobbywatch, type LobbywatchFile, type LobbywatchMember, type Parliament } from "../src/types.ts";
 import { checkFile, isPlainObject, Report } from "./schema.ts";
 import { unzip } from "./xlsx.ts";
 
@@ -135,4 +135,30 @@ export async function runLobbywatch(parliament: Parliament, dataDir: string, dep
   for (const line of absent) deps.log(line);
   if (leftOut > 0) deps.log(`${leftOut} ligne(s) de Lobbywatch sans membre actuel dans data/${DATA_FILES.parliament.file}, laissée(s) de côté.`);
   return 0;
+}
+
+/**
+ * Rules of `npm run check` on data/lobbywatch.json. Errors: a duplicated id, a negative count. Notices, which never fail
+ * the check because `npm run parliament` and `npm run lobbywatch` run at different times: a member of the councils
+ * without a row, a row whose member is no longer in the councils.
+ */
+export function checkLobbywatch(lobbywatch: Lobbywatch, parliament: Parliament): { errors: string[]; notices: string[] } {
+  const errors: string[] = [];
+  const parliamentIds = new Set<number>();
+  const lobbywatchIds = new Set<number>();
+  for (const m of lobbywatch.members) {
+    if (parliamentIds.has(m.parliament_id)) errors.push(`membre ${m.parliament_id} du Parlement en double`);
+    if (lobbywatchIds.has(m.lobbywatch_id)) errors.push(`id Lobbywatch ${m.lobbywatch_id} en double`);
+    if (m.ties < 0) errors.push(`membre ${m.parliament_id} : nombre de liens négatif (${m.ties})`);
+    parliamentIds.add(m.parliament_id);
+    lobbywatchIds.add(m.lobbywatch_id);
+  }
+  const councils = parliament.persons.filter((p) => p.council).sort((a, b) => a.id - b.id);
+  const memberIds = new Set(councils.map((p) => p.id));
+  const file = `data/${DATA_FILES.lobbywatch.file}`;
+  const notices = [
+    ...councils.filter((p) => !parliamentIds.has(p.id)).map((p) => `${p.firstName} ${p.lastName} (${p.id}) : pas de ligne dans ${file}`),
+    ...[...parliamentIds].filter((id) => !memberIds.has(id)).map((id) => `ligne ${id} de ${file} : pas un membre actuel des conseils`),
+  ];
+  return { errors, notices };
 }
