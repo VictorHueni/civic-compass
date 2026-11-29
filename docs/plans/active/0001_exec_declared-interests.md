@@ -50,7 +50,7 @@ Principles:
 6. **The site keeps working from disk.** The data is bundled at build time; `dist/index.html` works opened from disk with the network cut after every milestone (goal 4).
 
 **Overall Status:** in-progress
-**Current Increment:** 06
+**Current Increment:** 07
 
 ## Increment Plan
 
@@ -207,7 +207,9 @@ Exit criteria:
 
 ### Increment 06: « Liens d'intérêts déclarés » under a member
 
-**Status:** pending
+**Status:** done
+
+As built (2026-11-29): each tie reads as in the mockup, the organisation, then « role · legal form » with the badge on the right; « au titre d'une autorité » closes the meta line. The paid count is not set in bold (the model gives one sentence). The Lobbywatch credit also gives the export's date and links the licence (`license_url`). The source line drops the attribution's « Source : » prefix, as `app.ts` does. Checked from disk with the network cut (`--proxy-server=127.0.0.1:9`), in a 360 px iframe, since headless Chromium will not size its window below about 485 px: Céline Amaudruz's 4 ties and Lobbywatch's 20, a member with none (« Aucun lien déclaré au Parlement »), a single unpaid tie, a seat held for an authority, one panel open per list, a second click closing it, a sector and a legend line still opening their group, closing the group removing the panel, buttons 44 px high, no sideways scroll. `dist/js/site.js`: 705,525 bytes (687,030 before; `data/lobbywatch.json` adds the rest).
 
 Scope:
 
