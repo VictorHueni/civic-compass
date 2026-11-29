@@ -8,7 +8,7 @@
  *
  * Console messages are in French: the maintainers read them in French.
  */
-import { existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { constants, copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { dirname, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -47,7 +47,7 @@ import { runCampaignFinancing } from "./campaign-financing.ts";
 import { checkLobbywatch, runLobbywatch } from "./lobbywatch.ts";
 import { checkFinancing, financingSummary } from "./financing.ts";
 import { checkInterests, interestsSummary } from "./interests.ts";
-import { checkPastBallots, maintainPastBallots, type KeptFolder } from "./past-ballots.ts";
+import { ballotState, checkPastBallots, maintainPastBallots, runArchiveBallot, type KeptFolder } from "./past-ballots.ts";
 import { readWorkbook } from "./xlsx.ts";
 import { checkFile, entryLabel, isPlainObject, Report } from "./schema.ts";
 
@@ -64,6 +64,7 @@ const HELP = `Outil local de la Boussole citoyenne.
   npm run media-register               écrit data/${DATA_FILES.media_register.file} (registre du commerce) et liste les différences avec data/${DATA_FILES.media_ownership.file}
   npm run campaign-financing           écrit data/${DATA_FILES.campaign_financing.file} (Contrôle fédéral des finances), retraits de data/${DATA_FILES.donor_removals.file} appliqués
   npm run lobbywatch                   écrit data/${DATA_FILES.lobbywatch.file} (id et nombre de liens Lobbywatch des membres de data/${DATA_FILES.parliament.file})
+  npm run archive-ballot               après le vote, copie data/${DATA_FILES.ballot.file} et data/${DATA_FILES.campaign_financing.file} dans data/${PAST_BALLOTS_DIR}/<date>/
   npm run past-ballots                 met à jour data/${PAST_BALLOTS_DIR}/ sans réseau : retraits de data/${DATA_FILES.donor_removals.file} appliqués, dons de plus de cinq ans retirés
 
 Options communes : --data DOSSIER (par défaut data/).`;
@@ -228,6 +229,10 @@ function cmdCheck(dataDir: string): number {
       `Lobbywatch au ${d.lobbywatch.retrieved_on} : ${d.lobbywatch.members.length} membres, ` +
       `votations passées : ${past?.kept.length ?? 0}.`,
   );
+  const state = past ? ballotState(d.ballot, past.kept, today) : "upcoming";
+  const day = d.ballot.date.split("-").reverse().join(".");
+  if (state === "to-archive") console.log(`\nAvis (ne bloque pas) : le scrutin du ${day} est passé : npm run archive-ballot, puis passer au suivant (README).`);
+  if (state === "archived") console.log(`\nAvis (ne bloque pas) : le scrutin du ${day} est archivé : passer au suivant (README).`);
   const unmatched = checkLobbywatch(d.lobbywatch, d.parliament).notices;
   if (unmatched.length) {
     console.log(`\nAvis (ne bloque pas) : Parlement et Lobbywatch ne correspondent pas, relancer « npm run lobbywatch » après « npm run parliament » :\n` + unmatched.join("\n"));
@@ -808,6 +813,20 @@ function cmdPastBallots(dataDir: string): number {
   return errors.length ? 1 : 0;
 }
 
+/** Copies the next ballot into data/ballots/<date>/ once its vote is past (tools/past-ballots.ts). */
+function cmdArchiveBallot(dataDir: string): number {
+  const next = (JSON.parse(readFileSync(join(dataDir, DATA_FILES.ballot.file), "utf8")) as BallotFile).ballot;
+  const today = new Date().toISOString().slice(0, 10);
+  const { kept } = checkPastBallots(readKeptFolders(dataDir), next, [], today);
+  return runArchiveBallot(next, kept, today, {
+    copy: (from, to) => {
+      mkdirSync(dirname(join(dataDir, to)), { recursive: true });
+      copyFileSync(join(dataDir, from), join(dataDir, to), constants.COPYFILE_EXCL);
+    },
+    log: (line) => console.log(line),
+  });
+}
+
 /* ====================================================================== */
 /* lobbywatch                                                              */
 /* ====================================================================== */
@@ -879,6 +898,8 @@ async function main(): Promise<number> {
       return cmdCampaignFinancing(resolve(ROOT, values.data));
     case "lobbywatch":
       return cmdLobbywatch(resolve(ROOT, values.data));
+    case "archive-ballot":
+      return cmdArchiveBallot(resolve(ROOT, values.data));
     case "past-ballots":
       return cmdPastBallots(resolve(ROOT, values.data));
     default:

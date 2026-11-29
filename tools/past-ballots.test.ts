@@ -6,7 +6,7 @@ import { strict as assert } from "node:assert";
 import { test } from "node:test";
 import type { Ballot, Removal } from "../src/types.ts";
 import { fingerprint } from "./media.ts";
-import { checkPastBallots, maintainPastBallots, type Kept, type KeptFolder } from "./past-ballots.ts";
+import { ballotState, checkPastBallots, maintainPastBallots, runArchiveBallot, type Kept, type KeptFolder } from "./past-ballots.ts";
 import { ballot, financingFile, item } from "./test-ballots.ts";
 
 /** The next ballot, after every kept one. */
@@ -116,4 +116,34 @@ test("the check fails exactly when npm run past-ballots would write, giving the 
     `data/ballots/2026-11-29/campaign-financing.json : 3 dons de plus de cinq ans (OFipo art. 17), à retirer le 2031-10-01, ${remedy}`,
   ]);
   assert.deepEqual(checkPastBallots([folder("2026-11-29")], NEXT, [], "2031-09-30").errors, []);
+});
+
+test("the next ballot is upcoming up to its vote day, to archive after it, archived once kept", () => {
+  const current = { ...NEXT, date: "2026-11-29" };
+  assert.equal(ballotState(current, [], "2026-11-28"), "upcoming");
+  assert.equal(ballotState(current, [], "2026-11-29"), "upcoming");
+  assert.equal(ballotState(current, [], "2026-11-30"), "to-archive");
+  assert.equal(ballotState(current, [kept("2026-06-14")], "2026-11-30"), "to-archive");
+  assert.equal(ballotState(current, [kept("2026-11-29")], "2026-11-30"), "archived");
+});
+
+/** runArchiveBallot with a recording copy and log, as tools/campaign-financing.test.ts records writes. */
+function archive(kept: Kept[], today: string) {
+  const copies: [string, string][] = [];
+  const log: string[] = [];
+  const code = runArchiveBallot({ ...NEXT, date: "2026-11-29" }, kept, today, { copy: (from, to) => copies.push([from, to]), log: (l) => log.push(l) });
+  return { code, copies, log };
+}
+
+test("the archive copies data/ballot.json and data/campaign-financing.json into data/ballots/<date>/, after the vote only", () => {
+  assert.deepEqual(archive([], "2026-11-30"), {
+    code: 0,
+    copies: [
+      ["ballot.json", "ballots/2026-11-29/ballot.json"],
+      ["campaign-financing.json", "ballots/2026-11-29/campaign-financing.json"],
+    ],
+    log: ["Scrutin du 29.11.2026 gardé dans data/ballots/2026-11-29/ : passer au suivant (README, « Passer au scrutin suivant »)."],
+  });
+  assert.deepEqual(archive([], "2026-11-29"), { code: 1, copies: [], log: ["Rien copié : le scrutin du 29.11.2026 n'a pas encore eu lieu."] });
+  assert.deepEqual(archive([kept("2026-11-29")], "2026-12-01"), { code: 1, copies: [], log: ["Rien copié : le scrutin du 29.11.2026 est déjà gardé dans data/ballots/2026-11-29/."] });
 });

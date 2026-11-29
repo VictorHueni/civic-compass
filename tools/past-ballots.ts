@@ -105,3 +105,45 @@ export function maintainPastBallots(kept: Kept[], removals: Removal[], today: st
   }
   return { writes, log };
 }
+
+/**
+ * Where the next ballot (data/ballot.json) stands in the transition: « upcoming » up to and including its vote day,
+ * « to-archive » after it while no kept ballot has its date, « archived » once one has (then move on, README).
+ */
+export function ballotState(next: Ballot, kept: Kept[], today: string): "upcoming" | "to-archive" | "archived" {
+  if (kept.some((k) => k.date === next.date)) return "archived";
+  return today > next.date ? "to-archive" : "upcoming";
+}
+
+/** What npm run archive-ballot needs from the outside: `copy` takes paths relative to data/ and creates the folder. */
+export interface ArchiveDeps {
+  copy: (from: string, to: string) => void;
+  log: (line: string) => void;
+}
+
+/**
+ * npm run archive-ballot: once the vote is past, copies data/ballot.json and data/campaign-financing.json, byte for
+ * byte, into data/ballots/<date>/. Exit 0: copied; 1: nothing copied, the vote not yet held or the ballot already kept.
+ */
+export function runArchiveBallot(next: Ballot, kept: Kept[], today: string, deps: ArchiveDeps): number {
+  const day = swissDate(next.date);
+  const folder = `${PAST_BALLOTS_DIR}/${next.date}`;
+  const state = ballotState(next, kept, today);
+  if (state === "upcoming") {
+    deps.log(`Rien copié : le scrutin du ${day} n'a pas encore eu lieu.`);
+    return 1;
+  }
+  if (state === "archived") {
+    deps.log(`Rien copié : le scrutin du ${day} est déjà gardé dans data/${folder}/.`);
+    return 1;
+  }
+  for (const file of [DATA_FILES.ballot.file, DATA_FILES.campaign_financing.file]) deps.copy(file, `${folder}/${file}`);
+  deps.log(`Scrutin du ${day} gardé dans data/${folder}/ : passer au suivant (README, « Passer au scrutin suivant »).`);
+  return 0;
+}
+
+/** « 2026-11-29 » -> « 29.11.2026 », as the site writes dates (src/site/dom.ts, which the tools cannot import: it needs the DOM). */
+function swissDate(iso: string): string {
+  const [y, m, d] = iso.split("-");
+  return `${d}.${m}.${y}`;
+}

@@ -140,7 +140,9 @@ Exit criteria:
 
 ### Increment 04: `npm run archive-ballot` and the past-date notice
 
-**Status:** pending
+**Status:** in-progress
+
+As built (2026-11-29, code): `deps.copy` takes paths relative to `data/` (`ballot.json` to `ballots/2026-11-29/ballot.json`); the adapter creates the folder and copies with `COPYFILE_EXCL`, so it never overwrites a kept file even if called outside `runArchiveBallot`. The tools keep their own `swissDate`, since `src/site/dom.ts` needs the DOM types the tools' project does not compile. On 2026-11-29 the real command refused (« n'a pas encore eu lieu »); on a scratch copy of `data/` with the ballot dated 22.11.2026 the check gave the « est passé » notice, the archive copied both files byte for byte (`cmp`), the check then said « votations passées : 1 » with the « est archivé » notice, and a second run refused. Left for 30.11.2026 or later: Scope 3, the real run and its commit.
 
 Scope:
 
