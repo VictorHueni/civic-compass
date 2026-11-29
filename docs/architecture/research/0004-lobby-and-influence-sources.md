@@ -266,7 +266,11 @@ Taken on mockups with real data ([canvas](https://claude.ai/artifact/7KRYhRJiiwA
 4. **Scope and order (decision 1): all four views, in the recommended order.** "Suivre l'argent" on each ballot item first, then the members' declared interests, the Lobbies page, the cantons by link.
 5. **Private persons (decision 2): donors are named.** "On peut les citer. La data est publique." Donors who are natural persons are shown as the CDF publishes them, with first name, name, amount and receiving committee, without the commune, under the conditions applied to media owners (error report, removal by fingerprint), the financing leaving the site once the ballot is past. The material shown: 29 donations above CHF 15,000 for the four items of 29.11.2026, 2 of them by natural persons. Badge holders are not concerned (counts only, Q2). Specified in PRD-0001 US-27.
 
-Decision 3 (reuse of Lobbywatch's sectors on the Lobbies page) remains open.
+Decision 3 (reuse of Lobbywatch's sectors on the Lobbies page) remained open until 2026-11-29.
+
+### Owner ruling (2026-11-29)
+
+6. **Lobbywatch's place (decision 3): its sectors are reused, credited.** The Lobbies page shows Lobbywatch's 14 sectors with its counts of ties per sector (and how many are paid), each sector linking to its Lobbywatch page, with « Source : Lobbywatch.ch », the export date and CC BY-SA 4.0 next to that content, which then falls under that licence. Material shown: the Lobbies artboard of the [canvas](https://claude.ai/artifact/7KRYhRJiiwAGCxzKewia1g) (14 sectors from the export of 18.11.2026, the badge counts of 2.11.2026). Reason given with the recommendation: without the counts, the page would add little to a link. Lobbywatch's own ratings (effectiveness, disclosure) stay off the site (PRD-0001 §3). The Lobbies page's stories are still to write in PRD-0001.
 
 ### Open items (to file once the ledger exists)
 
@@ -334,3 +338,4 @@ _(empty until Mode 4 Freeze)_
 | 2026-11-19 | Victor Hueni (Claude) | Fill | Owner rulings 1 to 3 recorded on the mockups: official ties from the new Parliament API through `npm run parliament`; the financing step named « Suivre l'argent »; donations grouped by receiving committee. |
 | 2026-11-19 | Victor Hueni (Claude) | Fill | Owner rulings 4 (order of phase 2) and 5 (donors who are persons are named) recorded; stories US-26 to US-31 written in PRD-0001. |
 | 2026-11-29 | Victor Hueni (Claude) | Fill | From Plan-0001-interests, delivered: §Q1 corrected, the Lobbywatch match key is `parlament_biografie_id` (the API's person id), not `parlament_number`; §Q2 completed, the new API called on 2026-11-19 (1,979 ties, `isPaid`, no register update date) and the open item on it closed. Status unchanged: Draft while decision 3 of the Recommendation (Lobbywatch sectors on the Lobbies page) is open. |
+| 2026-11-29 | Victor Hueni (Claude) | Fill | Owner ruling 6 recorded: decision 3 settled, Lobbywatch's sectors and counts reused on the Lobbies page under CC BY-SA 4.0, credited. All four owner decisions are now taken; the status stays Draft until the Lobbies page's stories cite it. |
