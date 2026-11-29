@@ -50,7 +50,7 @@ Principles:
 6. **The site keeps working from disk.** The data is bundled at build time; `dist/index.html` works opened from disk with the network cut after every milestone (goal 4).
 
 **Overall Status:** in-progress
-**Current Increment:** 07
+**Current Increment:** 08
 
 ## Increment Plan
 
@@ -235,7 +235,9 @@ Exit criteria:
 
 ### Increment 07: The procedure for the maintainer
 
-**Status:** pending
+**Status:** done
+
+As built (2026-11-29): the README also says that the API gives no register date, so the site shows the retrieval date, and that `npm run check` requires each member's list of ties and prints their count. `npm run links`: 254 links, 0 broken, 4 to check by hand (all pre-existing media pages).
 
 Scope:
 
