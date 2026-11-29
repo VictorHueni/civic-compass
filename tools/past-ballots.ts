@@ -5,6 +5,8 @@
  * returns. Messages are in French: the maintainers read them in French. They never hold a donor's name.
  */
 import { DATA_FILES, PAST_BALLOTS_DIR, type Ballot, type BallotFile, type CampaignFinancing, type CampaignFinancingFile, type Removal } from "../src/types.ts";
+import { donationsLeaveOn } from "../src/site/financing-model.ts";
+import { applyRemovals } from "./campaign-financing.ts";
 import { checkFinancing } from "./financing.ts";
 import { checkFile, Report } from "./schema.ts";
 
@@ -23,7 +25,7 @@ export interface Kept {
 }
 
 /**
- * Every rule on the kept folders, against the next ballot (data/ballot.json) and the recorded removals.
+ * Every rule on the kept folders, against the next ballot (data/ballot.json), the recorded removals and today.
  * Returns the kept ballots whose files are valid, latest first, and the errors for npm run check.
  */
 export function checkPastBallots(folders: KeptFolder[], next: Ballot, removals: Removal[], today: string): { kept: Kept[]; errors: string[] } {
@@ -52,10 +54,54 @@ export function checkPastBallots(folders: KeptFolder[], next: Ballot, removals: 
     kept.push({ date: ballot.date, ballot, financing });
   }
   kept.sort((a, b) => b.date.localeCompare(a.date));
+  // The removals and the five-year rule live in maintainPastBallots only: the check fails exactly when it would write.
+  for (const w of maintainPastBallots(kept, removals, today).writes) {
+    report.add([label(w.date, DATA_FILES.campaign_financing.file)], `${w.pending}, pas encore appliqué : relancer npm run past-ballots`);
+  }
   return { kept, errors: report.errors };
 }
 
 /** « data/ballots/2026-11-29/ballot.json ». */
 function label(folder: string, file: string): string {
   return `data/${PAST_BALLOTS_DIR}/${folder}/${file}`;
+}
+
+/** A kept ballot's financing as npm run past-ballots must write it back into data/ballots/<date>/. */
+export interface KeptWrite {
+  date: string;
+  financing: CampaignFinancing;
+  /** What the write does, for the check's message while it is not done: « 1 donateur retiré à sa demande ». */
+  pending: string;
+}
+
+/**
+ * What npm run past-ballots changes, without network: each kept ballot with the recorded removals applied (US-27,
+ * « une personne privée » as at generation). Only the ballots that change come back; the log never holds a name.
+ */
+export function maintainPastBallots(kept: Kept[], removals: Removal[], today: string): { writes: KeptWrite[]; log: string[] } {
+  const removed = new Set(removals.map((r) => r.fingerprint));
+  const writes: KeptWrite[] = [];
+  const log: string[] = [];
+  for (const k of kept) {
+    let count = 0;
+    const items = k.financing.items.map((i) => {
+      const r = applyRemovals(i.donations, removed);
+      count += r.count;
+      return { ...i, donations: r.donations };
+    });
+    const at = label(k.date, DATA_FILES.campaign_financing.file);
+    const leaveOn = donationsLeaveOn(k.financing);
+    if (leaveOn && today >= leaveOn) {
+      const gifts = items.reduce((n, i) => n + i.donations.length, 0);
+      const financing = { ...k.financing, items: items.map((i) => ({ ...i, donations: [] })), donations_left_on: leaveOn };
+      writes.push({ date: k.date, financing, pending: `${gifts} dons de plus de cinq ans (OFipo art. 17), à retirer le ${leaveOn}` });
+      log.push(`${at} : ${gifts} dons retirés le ${leaveOn}, cinq ans après le premier (OFipo art. 17) ; budgets gardés.`);
+      continue;
+    }
+    if (count === 0) continue;
+    const pending = `${count} donateur${count > 1 ? "s" : ""} retiré${count > 1 ? "s à leur" : " à sa"} demande`;
+    writes.push({ date: k.date, financing: { ...k.financing, items }, pending });
+    log.push(`${at} : ${pending}.`);
+  }
+  return { writes, log };
 }

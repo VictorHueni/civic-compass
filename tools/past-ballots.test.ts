@@ -4,8 +4,9 @@
  */
 import { strict as assert } from "node:assert";
 import { test } from "node:test";
-import type { Ballot } from "../src/types.ts";
-import { checkPastBallots, type KeptFolder } from "./past-ballots.ts";
+import type { Ballot, Removal } from "../src/types.ts";
+import { fingerprint } from "./media.ts";
+import { checkPastBallots, maintainPastBallots, type Kept, type KeptFolder } from "./past-ballots.ts";
 import { ballot, financingFile, item } from "./test-ballots.ts";
 
 /** The next ballot, after every kept one. */
@@ -16,6 +17,13 @@ const TODAY = "2026-12-01";
 function folder(date: string, name = date): KeptFolder {
   return { name, ballot: { _readme: "Gardé.", ballot: { ...ballot(item("avs", 33)), date } }, financing: financingFile() };
 }
+
+/** The same ballot once kept, as checkPastBallots returns it; its donations were given from 2026-10-01 to 2026-11-05. */
+function kept(date = "2026-11-29"): Kept {
+  return { date, ballot: { ...ballot(item("avs", 33)), date }, financing: financingFile().campaign_financing };
+}
+/** The removal of the person who gives in financingFile(), as media-fingerprint records it. */
+const ANNE: Removal = { fingerprint: fingerprint("Anne Exemple"), date: "2026-12-01", reason: "person_request" };
 
 test("a kept folder whose two files agree is kept, without error", () => {
   const { kept, errors } = checkPastBallots([folder("2026-11-29")], NEXT, [], TODAY);
@@ -69,4 +77,43 @@ test("a kept folder whose two files disagree fails, sending to git rather than t
   assert.deepEqual(errors, [
     `data/ballots/2026-11-29/campaign-financing.json : objet avs (CDF 33) absent de data/ballots/2026-11-29/ballot.json ou d'un autre id : fichier d'un autre scrutin, ${remedy}`,
   ]);
+});
+
+test("maintenance turns a removed donor of a kept ballot into « une personne privée », keeping value, receiver and date", () => {
+  const { writes, log } = maintainPastBallots([kept()], [ANNE], TODAY);
+  assert.equal(writes.length, 1);
+  assert.equal(writes[0]?.date, "2026-11-29");
+  const gift = writes[0]?.financing.items[0]?.donations.find((d) => d.id === 4670);
+  assert.deepEqual(gift, { id: 4670, actor_id: 625, donor: { type: "removed" }, value: 25000, kind: "money", given_on: "2026-11-05" });
+  assert.deepEqual(log, ["data/ballots/2026-11-29/campaign-financing.json : 1 donateur retiré à sa demande."]);
+  assert.ok(!JSON.stringify({ writes, log }).includes("Exemple"));
+});
+
+test("on the day five years after its earliest gift, a kept ballot's donations leave and its budgets stay", () => {
+  // financingFile()'s earliest gift is 2026-10-01: the donations leave on 2031-10-01.
+  assert.deepEqual(maintainPastBallots([kept()], [], "2031-09-30").writes, []);
+  const { writes, log } = maintainPastBallots([kept()], [], "2031-10-01");
+  const f = writes[0]?.financing;
+  assert.deepEqual(f?.items[0]?.donations, []);
+  assert.equal(f?.items[0]?.campaigns.length, 2);
+  assert.equal(f?.donations_left_on, "2031-10-01");
+  assert.deepEqual(log, ["data/ballots/2026-11-29/campaign-financing.json : 3 dons retirés le 2031-10-01, cinq ans après le premier (OFipo art. 17) ; budgets gardés."]);
+});
+
+test("maintenance with nothing to change writes nothing, and a ballot already emptied is not written again", () => {
+  assert.deepEqual(maintainPastBallots([kept()], [], TODAY), { writes: [], log: [] });
+  const emptied = maintainPastBallots([kept()], [], "2031-10-01").writes[0];
+  assert.ok(emptied);
+  assert.deepEqual(maintainPastBallots([{ ...kept(), financing: emptied.financing }], [ANNE], "2040-01-01"), { writes: [], log: [] });
+});
+
+test("the check fails exactly when npm run past-ballots would write, giving the reason and never a name", () => {
+  const remedy = "pas encore appliqué : relancer npm run past-ballots";
+  assert.deepEqual(checkPastBallots([folder("2026-11-29")], NEXT, [ANNE], TODAY).errors, [
+    `data/ballots/2026-11-29/campaign-financing.json : 1 donateur retiré à sa demande, ${remedy}`,
+  ]);
+  assert.deepEqual(checkPastBallots([folder("2026-11-29")], NEXT, [], "2031-10-01").errors, [
+    `data/ballots/2026-11-29/campaign-financing.json : 3 dons de plus de cinq ans (OFipo art. 17), à retirer le 2031-10-01, ${remedy}`,
+  ]);
+  assert.deepEqual(checkPastBallots([folder("2026-11-29")], NEXT, [], "2031-09-30").errors, []);
 });

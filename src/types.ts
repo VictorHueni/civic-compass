@@ -847,12 +847,15 @@ export interface CampaignFinancing {
   disclaimer: string;
   retrieved_on: string;
   items: FinancedItem[];
+  /** On a kept past ballot only: the day its donations left the site, five years after its earliest gift (npm run past-ballots, US-32). */
+  donations_left_on?: string;
 }
 const CAMPAIGN_FINANCING_SCHEMA: Schema<CampaignFinancing> = {
   source_page: { kind: "url" },
   disclaimer: { kind: "string" },
   retrieved_on: { kind: "date" },
   items: { kind: "list", item: { kind: "object", schema: FINANCED_ITEM_SCHEMA } },
+  donations_left_on: { kind: "date", optional: true },
 };
 
 /* ---------- Files in data/ ---------- */

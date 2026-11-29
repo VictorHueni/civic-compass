@@ -17,6 +17,7 @@
     "media-register": "node tools/cli.ts media-register",
     "campaign-financing": "node tools/cli.ts campaign-financing",
     "lobbywatch": "node tools/cli.ts lobbywatch",
+    "past-ballots": "node tools/cli.ts past-ballots",
     "test": "node --test tools/*.test.ts"
   },
   "devDependencies": {

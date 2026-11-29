@@ -52,7 +52,7 @@ Principles:
 6. **The site keeps working from disk.** The kept ballots are bundled at build time; `dist/index.html` works opened from disk with the network cut after every milestone (goal 4).
 
 **Overall Status:** in-progress
-**Current Increment:** 03
+**Current Increment:** 04
 
 ## Increment Plan
 
@@ -112,7 +112,9 @@ Exit criteria:
 
 ### Increment 03: `npm run past-ballots`
 
-**Status:** pending
+**Status:** done
+
+As built (2026-11-29): each write carries `pending`, the words of what it does (« 1 donateur retiré à sa demande », « 3 dons de plus de cinq ans (OFipo art. 17), à retirer le 2031-10-01 »), from which the command's log and the check's error are both made; the check's error gives the count, not the fingerprint's start, since the removal is already identified in `data/donor-removals.json`. Expiry wins over removals: an expired ballot is emptied in one write. Two cases passed on first run and were proved by mutation: a ballot already emptied has neither a date nor a donor, and « nothing to change » rests on the `count === 0` guard, whose removal turned two tests red. End to end on a scratch copy of `data/` with `data/ballots/2026-11-29/` and a real donor's removal (fingerprint only, the name piped from the file to `media-fingerprint`, never printed): the check failed on the kept file, `npm run past-ballots --data` wrote it, the name was gone, the check then failed only on the current `data/campaign-financing.json`, which `npm run campaign-financing` owns; a second run said « rien à changer ». So a removal needs both commands: increment 08 writes it in the README.
 
 Scope:
 
@@ -248,7 +250,7 @@ Prediction:
 Scope:
 
 1. Exempt from red-first: documentation only.
-2. `README.md`: a section « Passer au scrutin suivant » (after the vote: `npm run archive-ballot`, edit `data/ballot.json` from the communiqué with null for what is not published, `npm run campaign-financing`, `npm run check`, `npm run links`; then fill each step as its source publishes); « Financement des campagnes : corrections et retraits » gains `npm run past-ballots` for kept ballots and the five-year rule. `CLAUDE.md`: `data/ballots/` is never edited by hand (`npm run archive-ballot`, `npm run past-ballots`).
+2. `README.md`: a section « Passer au scrutin suivant » (after the vote: `npm run archive-ballot`, edit `data/ballot.json` from the communiqué with null for what is not published, `npm run campaign-financing`, `npm run check`, `npm run links`; then fill each step as its source publishes); « Financement des campagnes : corrections et retraits » gains `npm run past-ballots` for kept ballots (a removal is applied by `npm run campaign-financing` then `npm run past-ballots`, increment 03) and the five-year rule. `CLAUDE.md`: `data/ballots/` is never edited by hand (`npm run archive-ballot`, `npm run past-ballots`).
 
 Primary files:
 

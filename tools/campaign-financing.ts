@@ -74,7 +74,7 @@ async function unnamedItems(b: Ballot, deps: FinancingDeps): Promise<string[]> {
 }
 
 /** A person's donation whose name matches a removal becomes « removed », keeping value, receiver and date. */
-function applyRemovals(donations: Donation[], removed: Set<string>): { donations: Donation[]; count: number } {
+export function applyRemovals(donations: Donation[], removed: Set<string>): { donations: Donation[]; count: number } {
   let count = 0;
   const out = donations.map((d) => {
     if (!removalOf(d.donor, removed)) return d;
