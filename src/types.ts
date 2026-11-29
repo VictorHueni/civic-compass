@@ -14,6 +14,7 @@ export type Rule = Flags &
     | { readonly kind: "string" }
     | { readonly kind: "integer" }
     | { readonly kind: "number" } // any finite number, decimals allowed
+    | { readonly kind: "boolean" } // true or false
     | { readonly kind: "date" } // AAAA-MM-JJ
     | { readonly kind: "url" } // http:// or https://
     | { readonly kind: "enum"; readonly values: readonly string[] }
@@ -306,6 +307,23 @@ export interface ParliamentPerson {
   party: { shortName: string } | null;
   canton: { abbreviation: string } | null;
   activeFederalCouncilMandates: FederalCouncilMandate[];
+  /** The ties the person has declared (LParl art. 11), as the API returns them; null for some persons outside the councils. */
+  activeInterests: Interest[] | null;
+}
+/**
+ * One declared interest tie (the API's InterestV1), limited to the fields shown (no dates, PRD-0001 US-30).
+ * The labels are the API's French ones, kept unchanged as the terms of use require.
+ */
+export interface Interest {
+  /** The organisation, with its seat when the member gives it ("Union syndicale suisse, Berne"). */
+  designation: string;
+  legalForm: { name: string };
+  function: { name: string };
+  /** The body the function is held in; "Aucune indication" when the member did not say. */
+  body: { name: string };
+  isPaid: boolean;
+  /** The member holds the seat on behalf of an authority (a canton, a commune). */
+  isAuthorityRepresentation: boolean;
 }
 export interface FederalCouncilMandate {
   department: { abbreviation: string; name: string };
@@ -325,6 +343,15 @@ const FEDERAL_COUNCIL_MANDATE_SCHEMA: Schema<FederalCouncilMandate> = {
   department: { kind: "object", schema: { abbreviation: { kind: "string" }, name: { kind: "string" } } },
   function: { kind: "object", schema: { key: { kind: "string" }, name: { kind: "string" } } },
 };
+const NAMED: Schema<{ name: string }> = { name: { kind: "string" } };
+const INTEREST_SCHEMA: Schema<Interest> = {
+  designation: { kind: "string" },
+  legalForm: { kind: "object", schema: NAMED },
+  function: { kind: "object", schema: NAMED },
+  body: { kind: "object", schema: NAMED },
+  isPaid: { kind: "boolean" },
+  isAuthorityRepresentation: { kind: "boolean" },
+};
 const PARLIAMENT_PERSON_SCHEMA: Schema<ParliamentPerson> = {
   id: { kind: "integer" },
   firstName: { kind: "string" },
@@ -333,6 +360,7 @@ const PARLIAMENT_PERSON_SCHEMA: Schema<ParliamentPerson> = {
   party: { kind: "object", nullable: true, schema: { shortName: { kind: "string" } } },
   canton: { kind: "object", nullable: true, schema: { abbreviation: { kind: "string" } } },
   activeFederalCouncilMandates: { kind: "list", item: { kind: "object", schema: FEDERAL_COUNCIL_MANDATE_SCHEMA } },
+  activeInterests: { kind: "list", nullable: true, item: { kind: "object", schema: INTEREST_SCHEMA } },
 };
 export const PARLIAMENT_SCHEMA: Schema<Parliament> = {
   request: { kind: "string" },

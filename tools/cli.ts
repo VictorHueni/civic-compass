@@ -441,7 +441,10 @@ const PARLIAMENT = {
   license:
     "Conditions des Services Web du Parlement : source « Services du Parlement de l'Assemblée fédérale, Berne » et date de téléchargement affichées, " +
     "contenu des données inchangé, reproduction non présentée comme une publication officielle",
-  /** Fields asked for: name, council, party, canton and Federal Council function only (no photo, address or date of birth, ruling 7). */
+  /**
+   * Fields asked for: name, council, party, canton and Federal Council function (no photo, address or date of birth, ruling 7),
+   * and the declared interest ties without their dates (PRD-0001 US-30).
+   */
   include: [
     "id",
     "firstName",
@@ -453,6 +456,12 @@ const PARLIAMENT = {
     "activeFederalCouncilMandates.department.name",
     "activeFederalCouncilMandates.function.key",
     "activeFederalCouncilMandates.function.name",
+    "activeInterests.designation",
+    "activeInterests.legalForm.name",
+    "activeInterests.function.name",
+    "activeInterests.body.name",
+    "activeInterests.isPaid",
+    "activeInterests.isAuthorityRepresentation",
   ],
   pageSize: 300, // the API's maximum
   keyFile: join(homedir(), ".config", "civic-compass", "env"),
