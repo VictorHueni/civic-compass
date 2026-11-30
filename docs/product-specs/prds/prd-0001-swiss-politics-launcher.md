@@ -41,7 +41,7 @@ A Swiss voter who wants to prepare a ballot has to assemble the picture from a d
 - **A measurement of media leaning of the site's own.** The site shows the fög index for the titles it covers and nothing for the others; rating articles itself, or collecting visitors' reports, needs its own method and a backend (Research-0003, ruling 1).
 - **Cantonal lobby data.** The cantons' registers of interests and campaign financing are linked, not imported (US-31): none publishes them as data, and each reserves reproduction to written authorisation ([Research-0004](../../architecture/research/0004-lobby-and-influence-sources.md) §Q4).
 - **Lobbywatch's own ratings.** The effectiveness of a lobby group and the disclosure rating of a member are Lobbywatch's judgment, not facts with an official source; the site does not show them (Research-0004 §Q1).
-- **The Lobbies page by sector.** Its stories are not written yet; the owner settled on 2026-11-29 that it reuses Lobbywatch's sectors, credited (§8).
+- **The Lobbies page by sector.** Its stories are not written yet; the owner settled on 2026-11-29 that it reuses Lobbywatch's sectors, credited, and approved its mockup (§8).
 - **Any backend, account, tracking or personal data.** The site is static; the only stored state is the last territory chosen, in the visitor's own browser.
 
 ## 4. User Stories
@@ -529,7 +529,8 @@ As a voter, I want to look back at a past federal ballot, who recommended what a
 
 - **Institutions mockup.** Owner-approved on 2026-11-16: https://claude.ai/artifact/RZzydkbydCD9SCxurJdBBc (menu entry, Confederation page, canton page, party cards). Party colours: palette B2 (§8).
 - **Media ownership mockup.** Owner-approved on 2026-11-17: https://claude.ai/artifact/VbRVXNFMna9BdXTkiFgRnk (Réseau and Soleil views, card, region filter, search). Holder colours: media red, company grey, person or family violet, public body blue, association or foundation green.
-- **Lobbies and financing mockup.** Owner-approved on 2026-11-19: https://claude.ai/artifact/7KRYhRJiiwAGCxzKewia1g ("Suivre l'argent" on a ballot item, a member's declared interests, the Lobbies page by sector, the cantons by link).
+- **Lobbies and financing mockup.** Owner-approved on 2026-11-19: https://claude.ai/artifact/7KRYhRJiiwAGCxzKewia1g ("Suivre l'argent" on a ballot item, a member's declared interests, the Lobbies page by sector, the cantons by link); deleted, found missing on 2026-11-30.
+- **Lobbies page mockup, version of 29.11.2026.** Owner-approved on 2026-11-29, kept in the repository: [lobbies-page-v2.html](../mockups/lobbies-page-v2.html) (§8).
 - **Mobile first.** The voter's device is a phone; the menu folds into a hamburger on a phone and is open on a computer.
 - **Look.** The Swiss Confederation design system (MIT licence), without its coat of arms or logos; the site states it is independent and not official.
 - **Editorial tone.** Airy layout, numbered lists, no coloured "AI-looking" cards; no long dash in any text.
@@ -574,9 +575,10 @@ Settled on 2026-11-29 by the owner, on the ballot transition (Research-0004, own
 
 - **Past ballots are kept, donations included.** A past ballot stays on the site with its items, recommendations and financing (US-32); its donations leave five years after the vote, the CDF's own publication period (OFipo art. 17), and a removal applies to every kept ballot. This amends ruling 5's "the financing leaving the site once the ballot is past" and US-27's fourth criterion.
 
-Settled on 2026-11-29 by the owner, on the Lobbies artboard of the lobbies and financing mockup (Research-0004, owner ruling 6):
+Settled on 2026-11-29 by the owner, on the Lobbies artboards of the lobbies and financing mockup (Research-0004, owner rulings 6 and 8):
 
 - **Lobbywatch's sectors on the Lobbies page.** The page reuses Lobbywatch's 14 sectors and its counts of ties per sector, each sector linking to its Lobbywatch page, credited « Source : Lobbywatch.ch » with the export date under CC BY-SA 4.0, which then applies to that content; linking to Lobbywatch only would leave the page with little of its own. Lobbywatch's own ratings stay off the site (§3).
+- **The Lobbies page mockup of 29.11.2026 is the reference for its stories** ([lobbies-page-v2.html](../mockups/lobbies-page-v2.html), Research-0004 owner ruling 8). Two counts at the top, each with its source: the ties declared to the Parliament with how many are paid (US-30), and the ties Lobbywatch records, declared or not. The 14 sectors counted from the current Lobbywatch export, each current tie once, in the organisation's sector, ties without a sector left out and said so. The « dont rémunérés » column is kept with a note: Lobbywatch knows the pay of only 3,581 of its 7,797 ties (29.11.2026), so its figure is a minimum. A link « Les liens de chaque élu » to « Qui gouverne et qui siège » (US-29). The access badges counted, without names.
 
 Settled on 2026-11-19 by the owner, on the lobbies and financing mockup (Research-0004, owner rulings):
 

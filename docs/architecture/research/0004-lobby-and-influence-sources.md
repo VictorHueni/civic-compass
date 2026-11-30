@@ -7,11 +7,11 @@ tags: [civic-compass, transparency, lobbies, lobbywatch, interest-ties, access-b
 timestamp: 2026-11-18T22:00:00Z
 status: draft
 owner: Victor Hueni
-last_reviewed: 2026-11-29
+last_reviewed: 2026-12-01
 review_interval: 90d
 ---
 
-<!-- doc-version: 1.1 | created: 2026-11-18 | last-verified: 2026-11-29 -->
+<!-- doc-version: 1.1 | created: 2026-11-18 | last-verified: 2026-12-01 -->
 
 # Research-0004: Sources for lobbies, interest ties and political financing
 
@@ -257,7 +257,7 @@ To be presented one at a time, with the material above:
 
 ### Owner rulings (2026-11-19)
 
-Taken on mockups with real data ([canvas](https://claude.ai/artifact/7KRYhRJiiwAGCxzKewia1g): campaign financing of the AVS / TVA item of 29.11.2026, the declared ties of one federal MP, the Lobbies page by sector, the six cantons by link).
+Taken on mockups with real data ([canvas](https://claude.ai/artifact/7KRYhRJiiwAGCxzKewia1g), deleted, found missing on 2026-11-30; its updated Lobbies page survives in the repository, ruling 8: campaign financing of the AVS / TVA item of 29.11.2026, the declared ties of one federal MP, the Lobbies page by sector, the six cantons by link).
 
 1. **Official ties source (decision 4): the new Parliament API.** The declared interest ties (`activeInterests`, with `isPaid`) are added to the request of `npm run parliament`, which already writes each member with the same id (`data/parliament-current.json`, Céline Amaudruz `id` 4090 = OData `PersonNumber`); the key stays on the maintainer's machine (PRD-0001 §8). The public OData service is not used, as it closes at the latest in 2028. Lobbywatch stays a link to the member's page, with its own count of ties shown as Lobbywatch's, under CC BY-SA.
 2. **The financing view is a step named with a verb.** The ballot item's new step is « Suivre l'argent », beside « Comprendre », « Comparer » and « Décider ».
@@ -272,6 +272,14 @@ Decision 3 (reuse of Lobbywatch's sectors on the Lobbies page) remained open unt
 
 6. **Lobbywatch's place (decision 3): its sectors are reused, credited.** The Lobbies page shows Lobbywatch's 14 sectors with its counts of ties per sector (and how many are paid), each sector linking to its Lobbywatch page, with « Source : Lobbywatch.ch », the export date and CC BY-SA 4.0 next to that content, which then falls under that licence. Material shown: the Lobbies artboard of the [canvas](https://claude.ai/artifact/7KRYhRJiiwAGCxzKewia1g) (14 sectors from the export of 18.11.2026, the badge counts of 2.11.2026). Reason given with the recommendation: without the counts, the page would add little to a link. Lobbywatch's own ratings (effectiveness, disclosure) stay off the site (PRD-0001 §3). The Lobbies page's stories are still to write in PRD-0001.
 7. **Past ballots keep their financing (amends ruling 5).** "J'aime bien garder l'historique, notamment des dons." A past ballot stays on the site with its items, recommendations and financing, donors who are persons included, for five years after the vote, the period during which the CDF itself publishes the data (OFipo art. 17, Q3); after that its donations leave the site. A removal by fingerprint applies to every kept ballot. Material shown: US-27's fourth criterion (no donor longer than five years), ruling 5's "the financing leaving the site once the ballot is past", OFipo art. 17. Specified in PRD-0001 US-32.
+8. **The Lobbies page, version of 29.11.2026 (completes ruling 6).** The owner approved an updated mockup of the Lobbies page, now kept in the repository as [lobbies-page-v2.html](../../product-specs/mockups/lobbies-page-v2.html) (the canvas holding the original was deleted; it was found missing on 2026-11-30). It is the reference for the page's stories:
+   - **Two counts side by side at the top**, each with its own source: 1,979 ties declared to the Parliament, 933 of them paid (`npm run parliament`, 29.11.2026, §Q2), and 7,797 ties recorded by Lobbywatch, declared or not (export of 29.11.2026).
+   - **The 14 sectors counted from the current Lobbywatch export:** each current tie counted once, in the sector Lobbywatch gives the organisation; ties without a sector (15 on 29.11.2026) are left out and the page says so. Recounted on that export, the figures barely moved from the mockup of 18.11.2026 (Économie 1,844 instead of 1,842).
+   - **The « dont rémunérés » column is kept, with a note on its limit.** The question put to the owner: keep the column although Lobbywatch knows the pay of only 3,581 of its 7,797 ties? Recommendation: keep it with the note, as the Parliament's complete count sits just above. The owner's answer: « Ok ». The note says the figure is a minimum (1,122 paid in all, as Lobbywatch counts them).
+   - **The Lobbywatch credit as ruling 6 set it:** source, export date, CC BY-SA 4.0 with its link, and that the sectors and figures of that section fall under the same licence.
+   - **A link « Les liens de chaque élu »** to « Qui gouverne et qui siège », where each member's declared ties are shown (PRD-0001 US-29).
+   - **The access badges unchanged:** 195 representatives of interested circles at the Conseil national and 43 at the Conseil des États, counted by us in the register of 2.11.2026, without names (Q2).
+   Unchecked at the time of the ruling: the sector pages linked from the mockup (`daten.lobbywatch.ch/fr/branche/<id>`), carried over from the original mockup.
 
 ### Open items (to file once the ledger exists)
 
@@ -341,3 +349,4 @@ _(empty until Mode 4 Freeze)_
 | 2026-11-29 | Victor Hueni (Claude) | Fill | From Plan-0001-interests, delivered: §Q1 corrected, the Lobbywatch match key is `parlament_biografie_id` (the API's person id), not `parlament_number`; §Q2 completed, the new API called on 2026-11-19 (1,979 ties, `isPaid`, no register update date) and the open item on it closed. Status unchanged: Draft while decision 3 of the Recommendation (Lobbywatch sectors on the Lobbies page) is open. |
 | 2026-11-29 | Victor Hueni (Claude) | Fill | Owner ruling 6 recorded: decision 3 settled, Lobbywatch's sectors and counts reused on the Lobbies page under CC BY-SA 4.0, credited. All four owner decisions are now taken; the status stays Draft until the Lobbies page's stories cite it. |
 | 2026-11-29 | Victor Hueni (Claude) | Fill | Owner ruling 7 recorded: past ballots keep their financing, donors included, for five years after the vote (amends ruling 5); PRD-0001 US-32 written, US-27's fourth criterion amended. |
+| 2026-12-01 | Victor Hueni (Claude) | Fill | Owner ruling 8 recorded: the Lobbies page mockup of 29.11.2026 (two counts, sectors recounted, « dont rémunérés » kept with its note), approved that day in chat and written here from the session transcript; the mockup copied into the repository, as the online canvas was deleted. |
