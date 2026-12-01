@@ -52,7 +52,7 @@ Principles:
 6. **The site keeps working from disk.** The kept ballots are bundled at build time; `dist/index.html` works opened from disk with the network cut after every milestone (goal 4).
 
 **Overall Status:** in-progress
-**Current Increment:** 09
+**Current Increment:** 10
 
 ## Increment Plan
 
@@ -276,7 +276,9 @@ Exit criteria:
 
 ### Increment 09: The kept ballots in the bundle
 
-**Status:** pending
+**Status:** done
+
+As built (2026-12-01, code): `pastBallotsForSite(dataDir)` returns `PastBallot[]` (new in `src/types.ts`: `ballot` and `financing`), reading the folders without validating them, which `npm run check` does. The declaration is `src/site/past-ballots-data.d.ts`, not `past-ballots.d.ts`: TypeScript ignores a `.d.ts` next to a `.ts` of the same name, and increment 11 creates `src/site/past-ballots.ts`. esbuild drops `pastBallots` while no page reads it, so the shipped bundle is unchanged (697,302 bytes) until increment 11; the exit criterion was checked on a build with a temporary reader in `src/site/main.ts`, reverted: 712,913 bytes (+15,611), the 29.11 label and its committees present, `politikfinanzierung.efk.admin.ch/api` 0 times, `_readme` and `fingerprint` only in the schema code, as without the reader. `npm test` 181 pass, 0 fail; `npm run check` and `npm run build` exit 0.
 
 Scope:
 
