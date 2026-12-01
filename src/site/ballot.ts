@@ -5,8 +5,9 @@
 import { $, escapeHtml as esc, host } from "./dom.ts";
 import { cantonName, onRender, scope } from "./app.ts";
 import { STATE_SITE_IDS, TOOL_IDS } from "./links.ts";
-import { ballot, federal, stateSiteUrl, toolUrl } from "./referential.ts";
+import { ballot, campaignFinancing, federal, stateSiteUrl, toolUrl } from "./referential.ts";
 import { financingHtml } from "./financing.ts";
+import { ballotStatus, dayLabel, KIND_LABEL, NOT_YET_RECORDED } from "./ballot-model.ts";
 import type { CantonBallot, PartyRecommendation } from "../types.ts";
 
 let item = -1; // -1: the list of items
@@ -24,12 +25,16 @@ function days(): number {
 function cantonBallot(): CantonBallot {
   return ballot.cantons[scope().canton] || { items: [], url: stateSiteUrl(STATE_SITE_IDS.portal) };
 }
+/** « dimanche 28 février 2027 », for the middle of a sentence. */
+function voteDay(): string {
+  const d = dayLabel(ballot.date);
+  return d.charAt(0).toLowerCase() + d.slice(1);
+}
 function link(url: string, title: string, note?: string): string {
   return '<a class="fact-sheet__link" href="' + esc(url) + '" target="_blank" rel="noopener noreferrer"><span>' + esc(title) + "<small>" + esc(note || host(url)) + '</small></span><span aria-hidden="true">↗</span></a>';
 }
 
 /* ---------- 1. Next ballot + 2. item page + 3. steps ---------- */
-const DAY_LABEL = "Dimanche 29 novembre 2026";
 function cantonalHtml(): string {
   const cant = cantonBallot();
   const sc = scope();
@@ -39,6 +44,14 @@ function cantonalHtml(): string {
     : cant.items.length
     ? "<b>" + esc(cantonName(sc.canton)) + " vote aussi sur :</b> " + cant.items.map(esc).join(" ; ") + ' <a href="' + esc(cant.url) + '" target="_blank" rel="noopener noreferrer">Détails</a>'
     : "<b>" + esc(cantonName(sc.canton)) + ' :</b> aucun objet cantonal retrouvé. <a href="' + esc(cant.url) + '" target="_blank" rel="noopener noreferrer">Vérifier sur le site du canton</a>') + "</p>";
+}
+/** A1's box, shown while the site has not recorded every step of every item. */
+function statusHtml(): string {
+  const lines = ballotStatus(ballot, campaignFinancing);
+  if (lines.every((l) => l.status === "oui")) return "";
+  return '<section class="ballot-status" aria-labelledby="t-status"><h2 id="t-status" class="ballot-status__title">Ce que le site affiche aujourd\'hui</h2><ul class="ballot-status__lines">' +
+    lines.map((l) => "<li><span>" + l.label + "</span>" + (l.status === "oui" ? "<b>oui</b>" : '<span class="ballot-status__pending">' + l.status + "</span>") + "</li>").join("") +
+    '</ul><p class="ballot-status__note">Le site complète chaque objet dès que la source publie.</p></section>';
 }
 function renderBallot(): void {
   if (item < 0) return renderList();
@@ -50,8 +63,8 @@ function renderBallot(): void {
   const next = ballot.items[item + 1];
   $("ballot").innerHTML =
     '<button type="button" class="back-link" data-item="-1">← Les ' + n + " objets</button>" +
-    '<p class="kicker">Objet ' + (item + 1) + " sur " + n + "</p>" +
-    '<h1 id="t-ballot" class="h-page">' + esc(o.title) + '</h1><p class="lede">' + esc(o.question) + "</p>" +
+    '<p class="kicker">Objet ' + (item + 1) + " sur " + n + " · " + KIND_LABEL[o.kind] + "</p>" +
+    '<h1 id="t-ballot" class="h-page">' + esc(o.title) + '</h1><p class="lede">' + esc(o.question ?? "La question posée et les arguments paraissent avec les explications du Conseil fédéral.") + "</p>" +
     '<div role="tablist" class="steps" aria-label="Étapes">' + tabs + '</div><div class="step__body" id="step-body"></div>' +
     '<nav class="item-nav" aria-label="Autres objets">' +
     (previous ? '<button type="button" data-item="' + (item - 1) + '">← ' + esc(previous.short) + "</button>" : "<span></span>") +
@@ -63,12 +76,12 @@ function renderList(): void {
   const n = ballot.items.length;
   const countdown = j > 1 ? "dans " + j + " jours" : j === 1 ? "demain" : j === 0 ? "aujourd'hui" : "scrutin passé";
   const lis = ballot.items
-    .map((x, i) => '<li><button type="button" class="ballot-item" data-item="' + i + '"><span class="ballot-item__number" aria-hidden="true">' + (i + 1) + '</span><span class="ballot-item__text"><b>' + esc(x.short) + "</b><span>" + esc(x.question) + '</span></span><span class="ballot-item__arrow" aria-hidden="true">→</span></button></li>')
+    .map((x, i) => '<li><button type="button" class="ballot-item" data-item="' + i + '"><span class="ballot-item__number" aria-hidden="true">' + (i + 1) + '</span><span class="ballot-item__text"><small class="ballot-item__kind">' + KIND_LABEL[x.kind] + "</small><b>" + esc(x.short) + "</b><span>" + esc(x.question ?? x.title) + '</span></span><span class="ballot-item__arrow" aria-hidden="true">→</span></button></li>')
     .join("");
   $("ballot").innerHTML =
-    '<p class="kicker">' + DAY_LABEL + " · " + countdown + "</p>" +
+    '<p class="kicker">' + dayLabel(ballot.date) + " · " + countdown + "</p>" +
     '<h1 id="t-ballot" class="h-page">' + n + " objets à trancher</h1>" +
-    '<p class="lede">Touchez un objet pour comprendre l\'enjeu, comparer les positions et décider. ' + esc(ballot.voting_material) + "</p>" + cantonalHtml() +
+    '<p class="lede">Touchez un objet pour comprendre l\'enjeu, comparer les positions et décider.' + (ballot.voting_material ? " " + esc(ballot.voting_material) : "") + "</p>" + cantonalHtml() + statusHtml() +
     '<ol class="ballot-list">' + lis + "</ol>";
 }
 function renderStep(): void {
@@ -78,24 +91,33 @@ function renderStep(): void {
   const cant = cantonBallot();
   let h: string;
   if (step === 0) {
-    h = '<div class="outcomes"><div class="outcome outcome--yes"><h4>Si vous votez OUI</h4><p>' + esc(o.yes) + '</p></div><div class="outcome outcome--no"><h4>Si vous votez NON</h4><p>' + esc(o.no) + "</p></div></div>" +
-      (o.federal_council ? '<p class="recommendation">Conseil fédéral et Parlement : <b>' + (o.federal_council === "yes" ? "OUI" : "NON") + "</b></p>" : '<p class="recommendation">Recommandation du Conseil fédéral : voir la brochure officielle.</p>') +
-      '<p class="mini">Résumé indicatif. La brochure officielle fait foi.</p>' +
+    const explained = o.yes !== null && o.no !== null;
+    h = (explained
+      ? '<div class="outcomes"><div class="outcome outcome--yes"><h4>Si vous votez OUI</h4><p>' + esc(o.yes) + '</p></div><div class="outcome outcome--no"><h4>Si vous votez NON</h4><p>' + esc(o.no) + "</p></div></div>"
+      : '<p class="mini">Le site affiche le titre officiel et le lien vers la source du Conseil fédéral ; la question et les arguments suivent avec ses explications.</p>') +
+      (o.federal_council ? '<p class="recommendation">Conseil fédéral et Parlement : <b>' + (o.federal_council === "yes" ? "OUI" : "NON") + "</b></p>"
+        : ballot.brochure ? '<p class="recommendation">Recommandation du Conseil fédéral : voir la brochure officielle.</p>'
+        : '<p class="recommendation">Recommandation du Conseil fédéral : pas encore relevée.</p>') +
+      (explained ? '<p class="mini">Résumé indicatif. La brochure officielle fait foi.</p>' : "") +
       link(o.url, "Page officielle de l'objet", "admin.ch") + (ballot.brochure ? link(ballot.brochure, "Brochure officielle (PDF)", "Explications du Conseil fédéral") : "") +
       link(toolUrl(TOOL_IDS.easyvote), "easyvote", "Expliqué simplement");
   } else if (step === 1) {
-    h = '<p class="mini">Mots d\'ordre des partis nationaux. Seuls ceux retrouvés dans une source sont indiqués, les autres sont à confirmer sur le site du parti.</p>' +
-      '<div id="mini-hemi" class="hemicycle hemicycle--mini"></div><div id="mini-detail" class="mini-detail" aria-live="polite"></div>' +
+    h = (Object.keys(o.parties).length
+      ? '<p class="mini">Mots d\'ordre des partis nationaux. Seuls ceux retrouvés dans une source sont indiqués, les autres sont à confirmer sur le site du parti.</p>' +
+        '<div id="mini-hemi" class="hemicycle hemicycle--mini"></div><div id="mini-detail" class="mini-detail" aria-live="polite"></div>'
+      : '<p class="mini">Le site n\'a encore relevé aucun mot d\'ordre. Les partis le décident en général en assemblée des délégués, dans les semaines avant le vote.</p>' +
+        '<ul class="ballot-status__lines party-pending">' + federal.parties.map((p) => "<li><span>" + esc(p.abbr) + '</span><span class="ballot-status__pending">' + NOT_YET_RECORDED + "</span></li>").join("") + "</ul>" +
+        '<p class="mini">Un mot d\'ordre apparaît ici dès qu\'il est relevé, avec le lien vers la page du parti qui le publie.</p>') +
       link(toolUrl(TOOL_IDS.smartvote), "smartvote", "Comparer avec vos propres opinions") + link(toolUrl(TOOL_IDS.smartmonitor), "smartmonitor", "Comment les élus ont réellement voté") + link(toolUrl(TOOL_IDS.swissvotes), "Swissvotes", "Mots d'ordre et historique des votations");
   } else if (step === 2) {
     h = financingHtml(o.id, o.short);
   } else {
     h = '<ol class="decide-steps">' + (ballot.voting_material ? "<li>Vérifiez que vous avez reçu le matériel de vote (" + esc(ballot.voting_material.replace("Le matériel de vote est reçu", "reçu")) + ").</li>" : "") +
-      "<li>Votez par correspondance, ou dans votre commune le dimanche 29 novembre.</li><li>En cas de doute, contactez la chancellerie de votre commune ou de votre canton.</li></ol>" +
+      "<li>Votez par correspondance, ou dans votre commune le " + voteDay() + ".</li><li>En cas de doute, contactez la chancellerie de votre commune ou de votre canton.</li></ol>" +
       link(cant.url, sc.level === "canton" ? "Votations du canton " + cantonName(sc.canton) : "Votations de votre canton", host(cant.url)) + link(stateSiteUrl(STATE_SITE_IDS.portal), "ch.ch", "Comment voter, droits politiques");
   }
   $("step-body").innerHTML = h;
-  if (step === 1) miniHemicycle();
+  if (step === 1 && Object.keys(o.parties).length) miniHemicycle();
 }
 function miniHemicycle(): void {
   const list = federal.parties;

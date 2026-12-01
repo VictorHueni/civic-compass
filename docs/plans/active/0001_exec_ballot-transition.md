@@ -52,7 +52,7 @@ Principles:
 6. **The site keeps working from disk.** The kept ballots are bundled at build time; `dist/index.html` works opened from disk with the network cut after every milestone (goal 4).
 
 **Overall Status:** in-progress
-**Current Increment:** 06
+**Current Increment:** 07
 
 ## Increment Plan
 
@@ -200,7 +200,9 @@ Prediction:
 
 ### Increment 06: The ballot page's empty states
 
-**Status:** pending
+**Status:** done
+
+As built (2026-12-01, code): the kicker from `dayLabel`, « Décider » from the same date in the middle of the sentence (« le dimanche 28 février 2027 », the year now shown); the list and each item's kicker show the item's `kind` (`KIND_LABEL` in `src/site/ballot-model.ts`), and the list shows the question, or the title while it is null; A1's box sits after the cantonal note, before the list. « Comprendre » without yes and no: « Le site affiche le titre officiel et le lien vers la source du Conseil fédéral ; la question et les arguments suivent avec ses explications. » (A2's note, « source » rather than « communiqué », since `url` is the item's page once it answers), and « Recommandation du Conseil fédéral : pas encore relevée. » while neither the recommendation nor the brochure is recorded. « Comparer » without any recommendation: A2's list of the national parties by `abbr`, each « pas encore relevé ». A null `financing_id`: decision 5's copy. The cantonal note of decision 6 came with increment 05. Checked from disk at 360 px with a scratch capture adapted from `docs/plans/active/transparency-media/capture-screens.ts`, three builds: `main`, this branch on the 29.11 data (text differs only by the kinds and the year in « Décider »; the kicker reads the same, now derived), and a scratch copy whose ballot holds A1's five titles and kinds with every other field null (A1 and A2 matched; no horizontal scroll on any screen). `grep -rn "29 novembre" src/site` is empty; `npm test` 179 pass, 0 fail; `npm run check` and `npm run build` exit 0.
 
 Scope:
 

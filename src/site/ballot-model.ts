@@ -4,7 +4,10 @@
  *
  * Pure functions, without DOM or data import, shared by the site and the tests.
  */
-import type { Ballot, CampaignFinancing } from "../types.ts";
+import type { Ballot, BallotItemKind, CampaignFinancing } from "../types.ts";
+
+/** How the Federal Council's communiqué names an item's kind (decision 5). */
+export const KIND_LABEL: Record<BallotItemKind, string> = { popular_initiative: "Initiative populaire", federal_decree: "Arrêté fédéral", law_amendment: "Modification de loi" };
 
 const WEEKDAYS = ["Dimanche", "Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi"];
 const MONTHS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"];

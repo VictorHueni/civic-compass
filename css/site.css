@@ -182,6 +182,16 @@ footer.site-footer p{margin:0 0 8px;max-width:75ch}
 .h-page{margin:0 0 16px;font-size:1.9rem;line-height:1.15}
 .lede{margin:0 0 32px;font-size:1.05rem;line-height:1.55;color:var(--cc-muted);max-width:60ch}
 .cantonal-note{margin:-12px 0 32px;font-size:.95rem}
+/* Artboard A1: what the site has recorded for a ballot just announced (Plan-0001-ballot-transition increment 06). */
+.ballot-status{margin:0 0 32px;padding:14px 16px;background:var(--cc-surface);border-radius:6px}
+.ballot-status__title{margin:0 0 8px;font-size:1rem}
+.ballot-status__lines{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;font-size:.92rem}
+.ballot-status__lines li{display:flex;justify-content:space-between;gap:12px}
+.ballot-status__lines li>:last-child{flex:none}
+.ballot-status__pending{color:var(--cc-muted)}
+.ballot-status__note{margin:8px 0 0;font-size:.8rem;color:var(--cc-muted)}
+.party-pending{margin:0 0 8px}
+.ballot-item__text .ballot-item__kind{font-size:.8rem;color:var(--cc-muted)}
 .ballot-list{list-style:none;margin:0;padding:0;border-top:1px solid var(--cc-text)}
 .ballot-item{width:100%;display:grid;grid-template-columns:44px 1fr 28px;align-items:center;gap:8px;padding:24px 0;border:0;border-bottom:1px solid var(--cc-border);background:transparent;font:inherit;color:var(--cc-text);text-align:left;cursor:pointer}
 .ballot-item__number{font-size:2rem;line-height:1;color:var(--color-secondary-300,#b6bec5);font-family:Font-Bold,Hind,Fallback-font,sans-serif}

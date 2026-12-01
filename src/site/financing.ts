@@ -63,7 +63,7 @@ function receiverBlock(r: ReceiverView): string {
 export function financingHtml(ballotItemId: string, subject: string): string {
   const v = financingView(campaignFinancing, ballotItemId);
   if (v.state === "none") {
-    return '<p class="mini">Aucune déclaration publiée par le CDF pour cet objet (consulté le ' + swissDate(v.retrieved_on) + "). Seules les campagnes de plus de 50" + " " + "000 francs doivent déclarer leur budget.</p>" + cdfLink();
+    return '<p class="mini">Aucune déclaration du CDF relevée pour cet objet (consulté le ' + swissDate(v.retrieved_on) + "). Seules les campagnes de plus de 50" + " " + "000 francs doivent déclarer leur budget.</p>" + cdfLink();
   }
   const d = v.donations;
   const gifts = d.count
