@@ -3,8 +3,10 @@ import { start as startApp } from "./app.ts";
 import { start as startBallot } from "./ballot.ts";
 import { start as startInstitutions } from "./institutions.ts";
 import { start as startMedia } from "./media.ts";
+import { start as startPastBallots } from "./past-ballots.ts";
 
 startApp();
 startBallot();
 startInstitutions();
 startMedia();
+startPastBallots();
