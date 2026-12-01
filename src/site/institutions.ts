@@ -15,8 +15,8 @@ import { cantonalGovernments, cantonalParliaments, cantons, federal, parliament,
 import { EIGHTH_COLOUR, OTHERS_COLOUR, hasColour, partyColour } from "./party-colours.ts";
 import { OTHER_LISTS, cantonRow, cantonSeats, councilGroups, othersNote, siteAbbr, type CouncilGroup } from "./cantonal-parliaments.ts";
 import { governmentSources, siteName } from "./cantonal-standing.ts";
-import { groupMembers, holds, isFederalCouncillor, mainLabel, memberLine, membersOf, ownMandates, partyLabel, seatGroups, type Council, type SeatGroup } from "./parliament.ts";
-import { PARLIAMENT_FUNCTIONS, type ParliamentPerson } from "../types.ts";
+import { groupMembers, holds, isFederalCouncillor, mainLabel, memberLine, membersOf, ownMandates, partyLabel, seatGroups, type SeatGroup } from "./parliament.ts";
+import { PARLIAMENT_FUNCTIONS, type Council, type ParliamentPerson } from "../types.ts";
 
 /** CH parties with a colour of their own, from left to right; the others fold into "Autres". */
 const ORDER: string[] = federal.parties.map((p) => p.abbr).filter(hasColour);
