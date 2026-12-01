@@ -192,6 +192,21 @@ footer.site-footer p{margin:0 0 8px;max-width:75ch}
 .ballot-status__note{margin:8px 0 0;font-size:.8rem;color:var(--cc-muted)}
 .party-pending{margin:0 0 8px}
 .ballot-item__text .ballot-item__kind{font-size:.8rem;color:var(--cc-muted)}
+.last-ballot{margin-top:32px}
+.sources{margin:0 0 16px;font-size:.9rem}.sources summary{cursor:pointer;min-height:44px;display:flex;align-items:center}.sources ul{margin:0;padding-left:20px}.sources li{margin-bottom:6px}
+/* « Votations passées », artboard C (Plan-0001-ballot-transition increment 11). */
+#past-ballots{margin-top:40px;margin-bottom:64px}
+.past-ballot{margin:0 0 40px}
+.past-ballot__title{margin:0 0 4px;font-size:1.3rem}
+.past-ballot__sub{margin:0 0 12px;color:var(--cc-muted);font-size:.95rem}
+.past-items{list-style:none;margin:0 0 8px;padding:0;border-top:1px solid var(--cc-text)}
+.past-item{width:100%;display:flex;flex-direction:column;gap:4px;min-height:44px;padding:14px 0;border:0;border-bottom:1px solid var(--cc-border);background:transparent;font:inherit;color:var(--cc-text);text-align:left;cursor:pointer}
+.past-item b{font-size:1.05rem}
+.past-item__line{font-size:.9rem;color:var(--cc-muted)}
+.past-item:hover b,.past-item:focus-visible b{color:var(--cc-accent)}
+.past-removal{margin:0 0 24px;padding:14px 16px;background:var(--cc-surface);border-radius:6px}
+.past-removal__title{margin:0 0 4px;font-size:1rem}
+.past-removal p{margin:0 0 8px}
 .ballot-list{list-style:none;margin:0;padding:0;border-top:1px solid var(--cc-text)}
 .ballot-item{width:100%;display:grid;grid-template-columns:44px 1fr 28px;align-items:center;gap:8px;padding:24px 0;border:0;border-bottom:1px solid var(--cc-border);background:transparent;font:inherit;color:var(--cc-text);text-align:left;cursor:pointer}
 .ballot-item__number{font-size:2rem;line-height:1;color:var(--color-secondary-300,#b6bec5);font-family:Font-Bold,Hind,Fallback-font,sans-serif}

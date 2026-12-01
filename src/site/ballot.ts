@@ -1,14 +1,16 @@
 /*
  * Ballot page: list of the items, then one page per item with four steps
  * (Comprendre, Comparer, Suivre l'argent, Décider). « Suivre l'argent » is written by financing.ts.
+ * The steps « Comprendre » and « Comparer » take the ballot and the item as arguments: the « Votations passées »
+ * page (past-ballots.ts) shows them for a kept ballot.
  */
 import { $, escapeHtml as esc, host } from "./dom.ts";
 import { cantonName, onRender, scope } from "./app.ts";
 import { STATE_SITE_IDS, TOOL_IDS } from "./links.ts";
-import { ballot, campaignFinancing, federal, stateSiteUrl, toolUrl } from "./referential.ts";
+import { ballot, campaignFinancing, federal, pastBallots, stateSiteUrl, toolUrl } from "./referential.ts";
 import { financingHtml } from "./financing.ts";
 import { ballotStatus, dayLabel, KIND_LABEL, NOT_YET_RECORDED } from "./ballot-model.ts";
-import type { CantonBallot, PartyRecommendation } from "../types.ts";
+import type { Ballot, BallotItem, CantonBallot, PartyRecommendation, Source } from "../types.ts";
 
 let item = -1; // -1: the list of items
 let step = 0;
@@ -30,7 +32,7 @@ function voteDay(): string {
   const d = dayLabel(ballot.date);
   return d.charAt(0).toLowerCase() + d.slice(1);
 }
-function link(url: string, title: string, note?: string): string {
+export function link(url: string, title: string, note?: string): string {
   return '<a class="fact-sheet__link" href="' + esc(url) + '" target="_blank" rel="noopener noreferrer"><span>' + esc(title) + "<small>" + esc(note || host(url)) + '</small></span><span aria-hidden="true">↗</span></a>';
 }
 
@@ -52,6 +54,14 @@ function statusHtml(): string {
   return '<section class="ballot-status" aria-labelledby="t-status"><h2 id="t-status" class="ballot-status__title">Ce que le site affiche aujourd\'hui</h2><ul class="ballot-status__lines">' +
     lines.map((l) => "<li><span>" + l.label + "</span>" + (l.status === "oui" ? "<b>oui</b>" : '<span class="ballot-status__pending">' + l.status + "</span>") + "</li>").join("") +
     '</ul><p class="ballot-status__note">Le site complète chaque objet dès que la source publie.</p></section>';
+}
+/** The latest kept ballot's official page (decision 8, owner ruling of 2026-12-01: « page officielle », not « résultats », while it shows none). */
+function lastBallotHtml(): string {
+  const last = pastBallots[0];
+  if (!last) return "";
+  const day = dayLabel(last.ballot.date).replace(/^\S+ /, "");
+  return '<div class="last-ballot">' + link(last.ballot.page, "Le scrutin du " + day, "Page officielle, " + host(last.ballot.page)) +
+    '<p class="mini"><a href="#past-ballots">Revoir les votations passées</a> : mots d\'ordre et financement, tels que le site les affichait.</p></div>';
 }
 function renderBallot(): void {
   if (item < 0) return renderList();
@@ -82,7 +92,7 @@ function renderList(): void {
     '<p class="kicker">' + dayLabel(ballot.date) + " · " + countdown + "</p>" +
     '<h1 id="t-ballot" class="h-page">' + esc(ballot.label) + "</h1>" +
     '<p class="lede">' + n + " objets à trancher. Touchez un objet pour comprendre l'enjeu, comparer les positions et décider." + (ballot.voting_material ? " " + esc(ballot.voting_material) : "") + "</p>" + cantonalHtml() + statusHtml() +
-    '<ol class="ballot-list">' + lis + "</ol>";
+    '<ol class="ballot-list">' + lis + "</ol>" + lastBallotHtml();
 }
 function renderStep(): void {
   const o = ballot.items[item];
@@ -91,40 +101,56 @@ function renderStep(): void {
   const cant = cantonBallot();
   let h: string;
   if (step === 0) {
-    const explained = o.yes !== null && o.no !== null;
-    h = (explained
-      ? '<div class="outcomes"><div class="outcome outcome--yes"><h4>Si vous votez OUI</h4><p>' + esc(o.yes) + '</p></div><div class="outcome outcome--no"><h4>Si vous votez NON</h4><p>' + esc(o.no) + "</p></div></div>"
-      : '<p class="mini">Le site affiche le titre officiel et le lien vers la source du Conseil fédéral ; la question et les arguments suivent avec ses explications.</p>') +
-      (o.federal_council ? '<p class="recommendation">Conseil fédéral et Parlement : <b>' + (o.federal_council === "yes" ? "OUI" : "NON") + "</b></p>"
-        : ballot.brochure ? '<p class="recommendation">Recommandation du Conseil fédéral : voir la brochure officielle.</p>'
-        : '<p class="recommendation">Recommandation du Conseil fédéral : pas encore relevée.</p>') +
-      (explained ? '<p class="mini">Résumé indicatif. La brochure officielle fait foi.</p>' : "") +
-      link(o.url, "Page officielle de l'objet", "admin.ch") + (ballot.brochure ? link(ballot.brochure, "Brochure officielle (PDF)", "Explications du Conseil fédéral") : "") +
-      link(toolUrl(TOOL_IDS.easyvote), "easyvote", "Expliqué simplement");
+    h = understandHtml(ballot, o);
   } else if (step === 1) {
-    h = (Object.keys(o.parties).length
-      ? '<p class="mini">Mots d\'ordre des partis nationaux. Seuls ceux retrouvés dans une source sont indiqués, les autres sont à confirmer sur le site du parti.</p>' +
-        '<div id="mini-hemi" class="hemicycle hemicycle--mini"></div><div id="mini-detail" class="mini-detail" aria-live="polite"></div>'
-      : '<p class="mini">Le site n\'a encore relevé aucun mot d\'ordre. Les partis le décident en général en assemblée des délégués, dans les semaines avant le vote.</p>' +
-        '<ul class="ballot-status__lines party-pending">' + federal.parties.map((p) => "<li><span>" + esc(p.abbr) + '</span><span class="ballot-status__pending">' + NOT_YET_RECORDED + "</span></li>").join("") + "</ul>" +
-        '<p class="mini">Un mot d\'ordre apparaît ici dès qu\'il est relevé, avec le lien vers la page du parti qui le publie.</p>') +
-      link(toolUrl(TOOL_IDS.smartvote), "smartvote", "Comparer avec vos propres opinions") + link(toolUrl(TOOL_IDS.smartmonitor), "smartmonitor", "Comment les élus ont réellement voté") + link(toolUrl(TOOL_IDS.swissvotes), "Swissvotes", "Mots d'ordre et historique des votations");
+    h = compareHtml(o, null);
   } else if (step === 2) {
-    h = financingHtml(o.id, o.short);
+    h = financingHtml(campaignFinancing, o.id, o.short);
   } else {
     h = '<ol class="decide-steps">' + (ballot.voting_material ? "<li>Vérifiez que vous avez reçu le matériel de vote (" + esc(ballot.voting_material.replace("Le matériel de vote est reçu", "reçu")) + ").</li>" : "") +
       "<li>Votez par correspondance, ou dans votre commune le " + voteDay() + ".</li><li>En cas de doute, contactez la chancellerie de votre commune ou de votre canton.</li></ol>" +
       link(cant.url, sc.level === "canton" ? "Votations du canton " + cantonName(sc.canton) : "Votations de votre canton", host(cant.url)) + link(stateSiteUrl(STATE_SITE_IDS.portal), "ch.ch", "Comment voter, droits politiques");
   }
   $("step-body").innerHTML = h;
-  if (step === 1 && Object.keys(o.parties).length) miniHemicycle();
+  if (step === 1) drawMiniHemicycle($("step-body"), o, partyIndex, (i) => (partyIndex = i));
 }
-function miniHemicycle(): void {
+
+/** « Comprendre »: what a yes and a no change, the Federal Council's recommendation and the official sources. */
+export function understandHtml(b: Ballot, o: BallotItem): string {
+  const explained = o.yes !== null && o.no !== null;
+  return (explained
+    ? '<div class="outcomes"><div class="outcome outcome--yes"><h4>Si vous votez OUI</h4><p>' + esc(o.yes) + '</p></div><div class="outcome outcome--no"><h4>Si vous votez NON</h4><p>' + esc(o.no) + "</p></div></div>"
+    : '<p class="mini">Le site affiche le titre officiel et le lien vers la source du Conseil fédéral ; la question et les arguments suivent avec ses explications.</p>') +
+    (o.federal_council ? '<p class="recommendation">Conseil fédéral et Parlement : <b>' + (o.federal_council === "yes" ? "OUI" : "NON") + "</b></p>"
+      : b.brochure ? '<p class="recommendation">Recommandation du Conseil fédéral : voir la brochure officielle.</p>'
+      : '<p class="recommendation">Recommandation du Conseil fédéral : pas encore relevée.</p>') +
+    (explained ? '<p class="mini">Résumé indicatif. La brochure officielle fait foi.</p>' : "") +
+    link(o.url, "Page officielle de l'objet", "admin.ch") + (b.brochure ? link(b.brochure, "Brochure officielle (PDF)", "Explications du Conseil fédéral") : "") +
+    link(toolUrl(TOOL_IDS.easyvote), "easyvote", "Expliqué simplement");
+}
+
+/** « Comparer »: the national parties' recommendations; `sources`, for a kept ballot, lists where they were read. */
+export function compareHtml(o: BallotItem, sources: Source[] | null): string {
+  return (Object.keys(o.parties).length
+    ? '<p class="mini">Mots d\'ordre des partis nationaux. Seuls ceux retrouvés dans une source sont indiqués, les autres sont à confirmer sur le site du parti.</p>' +
+      '<div class="hemicycle hemicycle--mini" data-mini-hemi></div><div class="mini-detail" data-mini-detail aria-live="polite"></div>'
+    : '<p class="mini">Le site n\'a encore relevé aucun mot d\'ordre. Les partis le décident en général en assemblée des délégués, dans les semaines avant le vote.</p>' +
+      '<ul class="ballot-status__lines party-pending">' + federal.parties.map((p) => "<li><span>" + esc(p.abbr) + '</span><span class="ballot-status__pending">' + NOT_YET_RECORDED + "</span></li>").join("") + "</ul>" +
+      '<p class="mini">Un mot d\'ordre apparaît ici dès qu\'il est relevé, avec le lien vers la page du parti qui le publie.</p>') +
+    (sources && sources.length
+      ? '<details class="sources"><summary>Sources de ce scrutin (' + sources.length + ")</summary><ul>" +
+        sources.map((x) => '<li><a href="' + esc(x.url) + '" target="_blank" rel="noopener noreferrer">' + esc(x.title) + "</a></li>").join("") + "</ul></details>"
+      : "") +
+    link(toolUrl(TOOL_IDS.smartvote), "smartvote", "Comparer avec vos propres opinions") + link(toolUrl(TOOL_IDS.smartmonitor), "smartmonitor", "Comment les élus ont réellement voté") + link(toolUrl(TOOL_IDS.swissvotes), "Swissvotes", "Mots d'ordre et historique des votations");
+}
+/** The half-circle of « Comparer », drawn in `root` once compareHtml is on the page; `selected` is the party shown. */
+export function drawMiniHemicycle(root: ParentNode, o: BallotItem, selected: number, onSelect: (i: number) => void): void {
+  const hemi = root.querySelector<HTMLElement>("[data-mini-hemi]");
+  const d = root.querySelector<HTMLElement>("[data-mini-detail]");
+  if (!hemi || !d) return;
   const list = federal.parties;
   const n = list.length;
   const w = 180 / n;
-  const o = ballot.items[item];
-  if (!o) return;
   const CX = 180, CY = 178, R = 172, r = 100;
   function point(rr: number, d: number): [number, number] {
     const a = (d * Math.PI) / 180;
@@ -136,16 +162,17 @@ function miniHemicycle(): void {
     const o0 = point(R, a0), o1 = point(R, a1), i1 = point(r, a1), i0 = point(r, a0);
     const pos = o.parties[p.abbr] || o.parties[p.short];
     const mid = 180 - (i + 0.5) * w, tp = point((R + r) / 2, mid), rot = mid > 90 ? 180 - mid : -mid;
-    s += '<g class="mini-sector mini-sector--' + (pos || "unknown") + (i === partyIndex ? " is-on" : "") + '" data-i="' + i + '" role="button" tabindex="0" aria-label="' + esc(p.name) + " : " + (pos ? LABEL[pos] : "à confirmer") + '">' +
+    s += '<g class="mini-sector mini-sector--' + (pos || "unknown") + (i === selected ? " is-on" : "") + '" data-i="' + i + '" role="button" tabindex="0" aria-label="' + esc(p.name) + " : " + (pos ? LABEL[pos] : "à confirmer") + '">' +
       '<path d="M' + String(o0) + " A" + R + " " + R + " 0 0 1 " + String(o1) + " L" + String(i1) + " A" + r + " " + r + " 0 0 0 " + String(i0) + ' Z"/>' +
       '<text transform="translate(' + tp[0].toFixed(1) + " " + tp[1].toFixed(1) + ") rotate(" + rot.toFixed(1) + ')" text-anchor="middle" dominant-baseline="central">' + esc(p.short) + "</text></g>";
   });
   s += '</svg><ul class="legend-list"><li><i class="legend-key legend-key--yes"></i>Oui</li><li><i class="legend-key legend-key--no"></i>Non</li><li><i class="legend-key legend-key--free"></i>Liberté de vote</li><li><i class="legend-key legend-key--unknown"></i>À confirmer</li></ul>';
-  $("mini-hemi").innerHTML = s;
-  $("mini-hemi").querySelectorAll(".mini-sector").forEach((g) => {
+  hemi.innerHTML = s;
+  hemi.querySelectorAll(".mini-sector").forEach((g) => {
     const f = () => {
-      partyIndex = +(g.getAttribute("data-i") as string);
-      miniHemicycle();
+      const i = +(g.getAttribute("data-i") as string);
+      onSelect(i);
+      drawMiniHemicycle(root, o, i, onSelect);
     };
     g.addEventListener("click", f);
     g.addEventListener("keydown", (e) => {
@@ -156,8 +183,7 @@ function miniHemicycle(): void {
       }
     });
   });
-  const d = $("mini-detail");
-  const p = list[partyIndex];
+  const p = list[selected];
   if (!p) {
     d.innerHTML = "Touchez un parti pour voir sa position.";
   } else {

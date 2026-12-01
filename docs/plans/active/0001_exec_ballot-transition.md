@@ -4,9 +4,9 @@ title: "Implementation Plan: Ballot transition, with past ballots kept"
 description: "Moves the site from the ballot of 29.11.2026 to the next federal ballot of 28.02.2027 (owner's option A: switch now, each step « pas encore relevé » until its source publishes) and keeps past ballots with their items, recommendations and financing on a « Votations passées » page, PRD-0001 US-32. Kept ballots are committed files under data/ballots/<date>/, frozen except for removals and expired donations. 12 increments, 3 milestones."
 tags: [implementation-plan, civic-compass, ballot, financing, past-ballots, transparency]
 timestamp: 2026-11-29T18:00:00Z
-status: draft
+status: done
 owner: Victor Hueni
-last_reviewed: 2026-11-29
+last_reviewed: 2026-12-01
 review_interval: 30d
 prd: docs/product-specs/prds/prd-0001-swiss-politics-launcher.md
 ---
@@ -40,7 +40,7 @@ Decisions this plan takes, each with its reason. All eight are the owner's of 20
 5. **A field not yet recorded is null** (owner, 2026-11-29). For a ballot just announced, `question`, `yes` and `no` of an item, and `brochure` and `voting_material` of the ballot, become nullable, and the site says « pas encore relevé ». Each item gains `kind` (« Initiative populaire », « Arrêté fédéral », « Modification de loi »), shown on A1 and A2 and read from the communiqué. The null `financing_id` copy becomes « Aucune déclaration du CDF relevée pour cet objet (consulté le JJ.MM.AAAA) », true whether the CDF has not published yet or will publish nothing.
 6. **Cantonal items not yet recorded are null** (owner, 2026-11-29). `CantonBallot.items` becomes nullable: `null` is « pas encore relevé », `[]` stays « aucun objet cantonal retrouvé ». For 28.02.2027, VS, FR, NE and JU keep their general voting page (their 29.11 URLs are not ballot-specific) with `items: null`; VD and GE, whose 29.11 URLs are ballot-specific, get their general voting page only if it answers on the day of the switch, else no entry and the existing fallback (`src/site/ballot.ts:25`). The note reads « objets cantonaux pas encore relevés » with the canton's link. The cantons' 29.11 pages stay in the kept ballot. Rejected: `cantons: {}`, which shows « aucun objet cantonal retrouvé » and sends every canton to ch.ch.
 7. **Route and menu** (owner, 2026-11-29). The page is `#past-ballots/<scope>`, like every page: the router reads `#<page>/<scope>` and rewrites the address on each render (`src/site/app.ts:75`, `:100`), so the kept ballot and item open as page state, as the ballot page's item does, never in the address. The menu entry goes in « Je veux... » right after the next ballot, long label « Revoir les votations passées », short « Votations passées ». A kept item shows « Comprendre », « Comparer » and « Suivre l'argent » as they stood, without « Décider ». Rejected: `#past-ballots/<date>/<item>`, which the router would overwrite; the entry under « Transparence », since the page is looked up for a vote first.
-8. **No new URL for results** (owner, 2026-11-29). « Résultats officiels » links the kept ballot's own `page` (`https://www.admin.ch/fr/votation-populaire-du-29-novembre-2026`, HTTP 200 on 2026-11-29, checked every Monday by `npm run links`), and « Swissvotes » the `swissvotes` entry of `data/tools.json` (`verified`); the home page's « Résultats du 29 novembre 2026 » of A1 links the latest kept ballot's `page` too. The mockups' other addresses are not used (no URL in `src/site`, `CLAUDE.md`). Whether that page shows the results could not be checked on the vote day: increment 11 checks it, and if it does not, the owner is offered admin.ch's results page as a new referential entry with its evidence.
+8. **No new URL for results** (owner, 2026-11-29). « Résultats officiels » links the kept ballot's own `page` (`https://www.admin.ch/fr/votation-populaire-du-29-novembre-2026`, HTTP 200 on 2026-11-29, checked every Monday by `npm run links`), and « Swissvotes » the `swissvotes` entry of `data/tools.json` (`verified`); the home page's « Résultats du 29 novembre 2026 » of A1 links the latest kept ballot's `page` too. The mockups' other addresses are not used (no URL in `src/site`, `CLAUDE.md`). Whether that page shows the results could not be checked on the vote day: increment 11 checks it, and if it does not, the owner is offered admin.ch's results page as a new referential entry with its evidence. **Owner ruling of 2026-12-01:** on that day neither the kept ballot's admin.ch page nor the item pages nor the Federal Chancellery's `https://www.bk.admin.ch/fr/votation-populaire?date=2026-11-29` showed figures (only a link to the press conference); the link stays the kept ballot's `page`, labelled « Page officielle du scrutin » rather than « Résultats officiels », and the home page's link reads « Le scrutin du 29 novembre 2026 »; Swissvotes stays for the results. A results page is proposed as a new entry once one is verified to show them.
 
 Principles:
 
@@ -51,8 +51,8 @@ Principles:
 5. **Never claim what was not checked.** An empty field says « pas encore relevé », what the site recorded, never what the source did or did not publish.
 6. **The site keeps working from disk.** The kept ballots are bundled at build time; `dist/index.html` works opened from disk with the network cut after every milestone (goal 4).
 
-**Overall Status:** in-progress
-**Current Increment:** 09
+**Overall Status:** done
+**Current Increment:** none (all done)
 
 ## Increment Plan
 
@@ -276,7 +276,9 @@ Exit criteria:
 
 ### Increment 09: The kept ballots in the bundle
 
-**Status:** pending
+**Status:** done
+
+As built (2026-12-01, code): `pastBallotsForSite(dataDir)` returns `PastBallot[]` (new in `src/types.ts`: `ballot` and `financing`), reading the folders without validating them, which `npm run check` does. The declaration is `src/site/past-ballots-data.d.ts`, not `past-ballots.d.ts`: TypeScript ignores a `.d.ts` next to a `.ts` of the same name, and increment 11 creates `src/site/past-ballots.ts`. esbuild drops `pastBallots` while no page reads it, so the shipped bundle is unchanged (697,302 bytes) until increment 11; the exit criterion was checked on a build with a temporary reader in `src/site/main.ts`, reverted: 712,913 bytes (+15,611), the 29.11 label and its committees present, `politikfinanzierung.efk.admin.ch/api` 0 times, `_readme` and `fingerprint` only in the schema code, as without the reader. `npm test` 181 pass, 0 fail; `npm run check` and `npm run build` exit 0.
 
 Scope:
 
@@ -298,7 +300,9 @@ Exit criteria:
 
 ### Increment 10: What the past page shows
 
-**Status:** pending
+**Status:** done
+
+As built (2026-12-01, code): `pastBallotView(kept)` returns ISO dates; the page formats them (`swissDate`) and writes « dons retirés le JJ.MM.AAAA » from `donations_left_on`. Recommendation counts, the Federal Council's and the budgets are asserted against artboard C (a kept ballot's budgets never change); the donations are read from the kept file by the test, since `npm run past-ballots` empties them on 11.05.2031. `donations_leave_on` is `donationsLeaveOn(financing)`, null by itself once the donations are emptied. Artboard C's « jusqu'au 29.11.2031, cinq ans après le vote » predates decision 3: the page will say 11.05.2031. An item without CDF declaration gives `budgets: null`. Mutations: free not counted, sides swapped, latest declaration date, donations of one item, either date dropped, an item's total zeroed, zero budgets for null: each turned a test red. `npm test` 186 pass, 0 fail; `npm run check` exit 0.
 
 Scope:
 
@@ -319,7 +323,9 @@ Exit criteria:
 
 ### Increment 11: The « Votations passées » page
 
-**Status:** pending
+**Status:** done
+
+As built (2026-12-01, code): decision 8 as ruled by the owner on 2026-12-01 (see the decision). `src/site/ballot.ts` exports `understandHtml(ballot, item)`, `compareHtml(item, sources)` and `drawMiniHemicycle(root, item, selected, onSelect)`, the half-circle drawn in a given container rather than by element id, since both pages stay in the DOM; `financingHtml(financing, id, subject)` in `src/site/financing.ts`. The past page uses its own `data-past-*` attributes so that the ballot page's click handler never catches its buttons. « Comparer » of a kept item lists the ballot's `sources` (« Sources de ce scrutin »). The scope bar is hidden on the page, as on Médias: past ballots are federal. The next ballot's page gains, under its list, « Le scrutin du 29 novembre 2026 » and a link to the page. The source line says « jusqu'au 11.05.2031, cinq ans après le premier don déclaré », decision 3, where artboard C said 29.11.2031. Checked from disk at 360 px with every host unresolvable: the menu entry, the list (artboard C's figures), item 2's three steps with a party selected in the half-circle, and the next ballot's page, whose text is unchanged but for the new link; no horizontal scroll. `dist/js/site.js` 722,334 bytes, `politikfinanzierung.efk.admin.ch/api` absent. `npm test` 186 pass, 0 fail; `npm run check` and `npm run build` exit 0.
 
 Scope:
 
@@ -341,7 +347,9 @@ Exit criteria:
 
 ### Increment 12: Close the slice
 
-**Status:** pending
+**Status:** done
+
+As built (2026-12-01, docs): PRD-0001 US-32 done, each criterion ticked with its « As built », the third reworded with OFipo art. 17 al. 1 (decision 3) and the fifth with the owner's ruling of 2026-12-01 on decision 8; §8 records decision 3's wording and decisions 1 and 2; US-27's fourth criterion and US-01's first carry their « As built ». Research-0004 ruling 7 amended with the article's wording, in its changelog. Plan and milestones M1 to M3 done.
 
 Scope:
 
@@ -382,4 +390,4 @@ Exit criteria:
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
 | M1: Kept ballots (US-32 data) | 01-04 | done | `data/ballots/<date>/` loaded, checked and link-checked; the five-year rule; `npm run past-ballots` applies removals and expiry; `npm run archive-ballot` keeps 29.11.2026; a notice when the ballot is past | `npm test && npm run check && npm run links` | 29.11.2026 kept byte for byte; a removed or expired donor in a kept ballot fails the check | `feat(ballot): …`, PR "feat(ballot): keep past ballots with their financing" |
 | M2: Switch to 28.02.2027 | 05-08 | done | The site shows 28.02.2027 with option A's « pas encore relevé » on each step; no hard-coded date; the procedure written | `npm test && npm run check && npm run links && npm run build`, from disk at 360 px | Matches A1 and A2; the kept 29.11 files unchanged | PR "feat(ballot): move to the ballot of 28 February 2027" |
-| M3: « Votations passées » (US-32 page) | 09-12 | pending | The page lists 29.11.2026 with recommendations, budgets, donations and their leaving date; a kept item opens its three steps; the slice closed in the PRD and Research-0004 | `npm test && npm run check && npm run build`, from disk offline at 360 px | Matches artboard C; criteria of US-32 ticked | PR "feat(ballot): show past ballots and their money" |
+| M3: « Votations passées » (US-32 page) | 09-12 | done | The page lists 29.11.2026 with recommendations, budgets, donations and their leaving date; a kept item opens its three steps; the slice closed in the PRD and Research-0004 | `npm test && npm run check && npm run build`, from disk offline at 360 px | Matches artboard C; criteria of US-32 ticked | PR "feat(ballot): show past ballots and their money" |

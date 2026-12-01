@@ -930,6 +930,12 @@ const list =(schema: AnySchema) => ({ kind: "list", item: { kind: "object", sche
  */
 export const PAST_BALLOTS_DIR = "ballots";
 
+/** A kept past ballot as the site gets it: its ballot and its financing, maintainer fields removed. */
+export interface PastBallot {
+  ballot: Ballot;
+  financing: CampaignFinancing;
+}
+
 /** data/ file name, then the schema of its whole content. */
 export const DATA_FILES = {
   territories: {

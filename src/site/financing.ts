@@ -8,9 +8,9 @@ import { escapeHtml as esc, swissDate } from "./dom.ts";
 import { amount, chf, financingView, PRIVATE_DONOR, type ReceiverView, type SideView } from "./financing-model.ts";
 import { countOf } from "./cantonal-standing.ts";
 import { STATE_SITE_IDS } from "./links.ts";
-import { campaignFinancing, stateSiteUrl } from "./referential.ts";
+import { stateSiteUrl } from "./referential.ts";
 import { reportHtml } from "./report.ts";
-import type { Recommendation } from "../types.ts";
+import type { CampaignFinancing, Recommendation } from "../types.ts";
 
 const SIDE: Record<Recommendation, { label: string; title: string; none: string }> = {
   yes: { label: "POUR", title: "Pour", none: "Aucun comité n'a déclaré de budget pour le oui." },
@@ -59,9 +59,9 @@ function receiverBlock(r: ReceiverView): string {
   );
 }
 
-/** The step's content for one ballot item; `subject` names the item in the error report's e-mail. */
-export function financingHtml(ballotItemId: string, subject: string): string {
-  const v = financingView(campaignFinancing, ballotItemId);
+/** The step's content for one ballot item of `financing` (the next ballot's or a kept one's); `subject` names the item in the error report's e-mail. */
+export function financingHtml(financing: CampaignFinancing, ballotItemId: string, subject: string): string {
+  const v = financingView(financing, ballotItemId);
   if (v.state === "none") {
     return '<p class="mini">Aucune déclaration du CDF relevée pour cet objet (consulté le ' + swissDate(v.retrieved_on) + "). Seules les campagnes de plus de 50" + " " + "000 francs doivent déclarer leur budget.</p>" + cdfLink();
   }
