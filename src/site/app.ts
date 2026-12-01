@@ -114,6 +114,10 @@ function updateBar(): void {
     if (l.getAttribute("data-page") === page) l.setAttribute("aria-current", "page");
     else l.removeAttribute("aria-current");
   });
+  // A panel's button carries the current page of its panel (Médias, Qui gouverne et qui siège, Tous les sites).
+  document.querySelectorAll("#menu .menu__toggle").forEach((b) => {
+    b.classList.toggle("is-current", !!b.closest(".menu__group")?.querySelector("a[aria-current]"));
+  });
   PAGES.forEach((p) => {
     $(PAGE_IDS[p]).hidden = p !== page;
   });
@@ -162,6 +166,7 @@ function renderStateMenu(): void {
   ];
   // "Qui gouverne et qui siège" replaces the external "Trouver un élu" link (PRD-0001 US-13).
   $("menu-state").innerHTML =
+    '<li class="menu__panel-title">Voir ce que fait l\'État · ' + esc(fed ? "Confédération" : cantonName(canton)) + "</li>" +
     '<li><a href="#institutions" data-page="institutions"><b>Qui gouverne et qui siège</b><small>Gouvernement, parlements, élus</small></a></li>' +
     items
       .map(
@@ -176,6 +181,29 @@ function renderStateMenu(): void {
 function closeMenu(): void {
   document.body.classList.remove("menu-open");
   $("menu-btn").setAttribute("aria-expanded", "false");
+  closePanels();
+}
+/** From 1280 px, « Transparence » and « L'État » open a panel under their button; one at a time. */
+function closePanels(except?: Element): void {
+  document.querySelectorAll("#menu .menu__group").forEach((g) => {
+    if (g === except) return;
+    g.classList.remove("is-open");
+    g.querySelector(".menu__toggle")?.setAttribute("aria-expanded", "false");
+  });
+}
+function wirePanels(): void {
+  document.querySelectorAll<HTMLButtonElement>("#menu .menu__toggle").forEach((b) => {
+    b.addEventListener("click", () => {
+      const g = b.closest(".menu__group");
+      if (!g) return;
+      closePanels(g);
+      b.setAttribute("aria-expanded", String(g.classList.toggle("is-open")));
+    });
+  });
+  document.addEventListener("click", (e) => {
+    const t = e.target as Element | null;
+    if (!t || !t.closest || !t.closest("#menu .menu__group")) closePanels();
+  });
 }
 
 /* ---------- Canton map (sheet sliding up from the bottom) ---------- */
@@ -416,6 +444,7 @@ export function start(): void {
     const open = document.body.classList.toggle("menu-open");
     $("menu-btn").setAttribute("aria-expanded", String(open));
   });
+  wirePanels();
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape") closeMenu();
   });

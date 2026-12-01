@@ -152,29 +152,14 @@ footer.site-footer p{margin:0 0 8px;max-width:75ch}
 .step-title{display:flex;align-items:center;gap:8px;margin:0 0 4px}
 .step-title span{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--cc-accent);color:#fff;font-size:.85rem}
 @media (min-width:900px){
-  .menu-btn{display:none}
-  .menu{display:block;position:static;border:0;box-shadow:none;padding:0;background:transparent}
-  .menu__title,.menu small{display:none}
-  .menu ul{display:flex;gap:4px}
-  .menu a,.menu a:visited{min-height:48px;padding:0 14px;border:0;border-bottom:3px solid transparent}
-  .menu a[aria-current="page"]{border-bottom-color:var(--cc-accent)}
-  .menu li:last-child a{border-bottom:3px solid transparent}
-  .menu li:last-child a[aria-current="page"]{border-bottom-color:var(--cc-accent)}
   .scope-btn{width:auto;min-width:280px}
   .picker{align-items:center}
   .picker__sheet{border-radius:12px;max-height:90%}
 }
 
-@media (min-width:900px){
-  .menu{display:flex;flex-direction:column;align-items:flex-end;gap:0}
-  .menu__state-links{display:flex;gap:2px;flex-wrap:wrap;justify-content:flex-end}
-  .menu__state-links a{min-height:34px;padding:0 10px;font-size:.88rem;border:0;flex-direction:row;align-items:center}
-  .menu__state-links small{display:none}
-  .menu__state-links a:hover{text-decoration:underline}
-}
 
 .menu .short-label{display:none}
-@media (min-width:900px){.menu .long-label{display:none}.menu .short-label{display:inline}}
+.menu__toggle,.menu__panel-title{display:none}
 
 /* ---- Ballot: editorial layout, more spacious ---- */
 #ballot{margin-top:40px;margin-bottom:64px}
@@ -268,35 +253,34 @@ footer.site-footer p{margin:0 0 8px;max-width:75ch}
 .menu__group--state{margin:12px -16px -12px;padding:20px 16px 12px;background:var(--cc-surface);border-top:3px solid var(--cc-text)}
 .menu__group--state .menu__title{color:var(--cc-text)}
 .menu__group--state a{border-bottom-color:var(--cc-border)}
-@media (min-width:900px){
-  .menu{align-items:stretch;gap:0}
-  .menu__group,.menu__group--state{display:flex;align-items:center;gap:14px;margin:0;padding:0;background:transparent;border:0}
-  .menu__group--state{border-top:1px solid var(--cc-border);padding-top:2px}
-  .menu .menu__title{display:block;flex:none;width:190px;margin:0;text-align:right;font-size:.72rem;color:var(--cc-muted)}
-  .menu__group ul{margin:0}
+/* From 1280 px, one row (owner-approved mockup of 2026-12-01): the « Je veux... » entries, then « Transparence » and
+   « L'État » as buttons opening a panel. Below, the phone menu: under 1280 px the row no longer fits (it wrapped from
+   900 to 1099 px, and the « L'État » links ran off the window up to 1279 px). */
+@media (min-width:1280px){
+  .topbar .container{padding-top:0;padding-bottom:0}
+  .topbar__in{align-items:stretch;gap:32px;min-height:76px}
+  .brand{flex:none;justify-content:center}
+  .menu-btn{display:none}
+  .menu{display:flex;flex:1;min-width:0;align-items:stretch;justify-content:space-between;position:static;border:0;box-shadow:none;padding:0;background:transparent}
+  .menu .menu__title{display:none}
+  .menu__group,.menu__group--state{display:flex;align-items:stretch;margin:0;padding:0;background:transparent;border:0;position:relative}
+  .menu__group:nth-child(2){margin-left:auto;padding-left:8px;border-left:1px solid var(--cc-border)}
+  .menu__group:first-child ul{display:flex}
+  .menu__group:first-child li{display:flex}
+  .menu__group:first-child a,.menu__group:first-child a:visited,.menu__group:first-child li:last-child a{flex-direction:row;align-items:center;min-height:0;padding:0 14px;border:0;border-bottom:3px solid transparent;white-space:nowrap}
+  .menu__group:first-child a[aria-current="page"],.menu__group:first-child li:last-child a[aria-current="page"]{border-bottom-color:var(--cc-accent)}
+  .menu__group:first-child small,.menu__group:first-child .long-label{display:none}
+  .menu__group:first-child .short-label{display:inline}
+  .menu__toggle{display:flex;align-items:center;gap:6px;padding:0 14px;border:0;border-bottom:3px solid transparent;background:transparent;font:inherit;font-family:Font-Bold,Hind,Fallback-font,sans-serif;color:var(--cc-text);cursor:pointer;white-space:nowrap}
+  .menu__toggle:hover{color:var(--cc-accent)}
+  .menu__toggle.is-current{color:var(--cc-accent);border-bottom-color:var(--cc-accent)}
+  .menu__toggle[aria-expanded="true"]{border-bottom-color:var(--cc-text)}
+  .menu__toggle[aria-expanded="true"] .menu__chevron{transform:rotate(180deg)}
+  .menu__group:not(:first-child) ul{display:none;position:absolute;top:100%;right:0;z-index:30;width:340px;box-sizing:border-box;margin-top:1px;padding:8px 16px 10px;background:#fff;border:1px solid var(--cc-border);border-top:2px solid var(--cc-accent);box-shadow:0 8px 20px rgba(19,27,34,.15)}
+  .menu__group.is-open ul{display:block}
+  .menu__group:not(:first-child) b{font-size:.85em}
+  .menu__panel-title{display:block;margin:6px 0 4px;font-size:.72rem;font-family:Font-Bold,Hind,Fallback-font,sans-serif;text-transform:uppercase;letter-spacing:.08em;color:var(--cc-muted)}
 }
-@media (min-width:900px){
-  .brand{flex:none}
-  .topbar__in .menu{flex:1;min-width:0}
-  .menu .menu__title{width:auto;margin-left:auto}
-  .menu__group ul{flex-wrap:nowrap;justify-content:flex-start;width:640px}
-  .menu__state-links a{white-space:nowrap}
-}
-@media (min-width:900px){
-  .menu .menu__title{width:170px;margin:0;text-align:left;flex:none}
-  .menu__group ul{width:auto}
-  .menu{align-items:flex-start;padding-left:24px}
-  .menu__group,.menu__group--state{width:100%;gap:0}
-  .menu__state-links a{padding:0 10px}
-  .menu__state-links a:first-child{padding-left:14px}
-}
-@media (min-width:900px){
-  .menu{padding-left:8px}
-  .menu .menu__title{width:150px}
-  .menu__state-links a{padding:0 8px}
-  .menu__state-links a:first-child{padding-left:14px}
-}
-@media (min-width:900px){.menu .menu__title .long-label{display:none}.menu .menu__title .short-label{display:inline}}
 
 /* ---- Institutions: members, seats (PRD-0001 US-13) ---- */
 #institutions{margin-top:24px}
