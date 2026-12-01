@@ -5,7 +5,7 @@
 import { strict as assert } from "node:assert";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { DATA_FILES, type Lobbywatch, type LobbywatchFile, type LobbywatchMember, type Parliament, type ParliamentFile, type ParliamentPerson } from "../src/types.ts";
+import { DATA_FILES, type Lobbywatch, type LobbywatchFile, type LobbywatchMember, type LobbywatchSector, type LobbywatchSummary, type Parliament, type ParliamentFile, type ParliamentPerson } from "../src/types.ts";
 import { checkLobbywatch, EXPORT_URL, runLobbywatch } from "./lobbywatch.ts";
 import { checkFile, Report } from "./schema.ts";
 import { zip, type Entry } from "./test-zip.ts";
@@ -216,7 +216,11 @@ test("an export without a table the sectors need, or with a row missing a field 
 
 /* ---------- Rules of `npm run check` (increment 04) ---------- */
 
-const lobbywatch = (members: LobbywatchMember[]): Lobbywatch => ({
+const lobbywatch = (
+  members: LobbywatchMember[],
+  sectors: LobbywatchSector[] = [],
+  summary: LobbywatchSummary = { current_ties: 0, without_sector: 0, pay_known: 0 },
+): Lobbywatch => ({
   source_page: "https://lobbywatch.ch/datenexport/",
   request: EXPORT_URL,
   attribution: "Lobbywatch.ch",
@@ -224,8 +228,48 @@ const lobbywatch = (members: LobbywatchMember[]): Lobbywatch => ({
   license_url: "https://creativecommons.org/licenses/by-sa/4.0/deed.fr",
   retrieved_on: TODAY,
   members,
-  sectors: [],
-  summary: { current_ties: 0, without_sector: 0, pay_known: 0 },
+  sectors,
+  summary,
+});
+/** Two members' ties: 3 + 2 = 5 current ties, 4 in two sectors and 1 without, pay known for 4. */
+const MEMBERS: LobbywatchMember[] = [
+  { parliament_id: 4001, lobbywatch_id: 11, ties: 3 },
+  { parliament_id: 4002, lobbywatch_id: 12, ties: 2 },
+];
+const CONSISTENT_SECTORS: LobbywatchSector[] = [
+  { id: 1, name: "Santé", ties: 1, paid: 0 },
+  { id: 9, name: "Économie", ties: 3, paid: 1 },
+];
+const CONSISTENT_SUMMARY: LobbywatchSummary = { current_ties: 5, without_sector: 1, pay_known: 4 };
+
+test("consistent sectors and summary pass", () => {
+  assert.deepEqual(checkLobbywatch(lobbywatch(MEMBERS, CONSISTENT_SECTORS, CONSISTENT_SUMMARY), PARLIAMENT).errors, []);
+});
+
+test("a sector twice fails", () => {
+  const sectors = [...CONSISTENT_SECTORS, { id: 9, name: "Économie", ties: 0, paid: 0 }];
+  assert.deepEqual(checkLobbywatch(lobbywatch(MEMBERS, sectors, CONSISTENT_SUMMARY), PARLIAMENT).errors, ["secteur 9 en double"]);
+});
+
+test("sectors plus ties without a sector not equal to the current ties fails", () => {
+  const summary = { ...CONSISTENT_SUMMARY, without_sector: 2 };
+  assert.deepEqual(checkLobbywatch(lobbywatch(MEMBERS, CONSISTENT_SECTORS, summary), PARLIAMENT).errors, [
+    "liens des secteurs (4) plus liens sans secteur (2) : 6, différent des 5 liens actuels",
+  ]);
+});
+
+test("a sector with more paid ties than ties fails", () => {
+  const sectors = [{ id: 1, name: "Santé", ties: 1, paid: 2 }, CONSISTENT_SECTORS[1]!];
+  assert.deepEqual(checkLobbywatch(lobbywatch(MEMBERS, sectors, CONSISTENT_SUMMARY), PARLIAMENT).errors, [
+    "secteur 1 (Santé) : 2 liens rémunérés pour 1 lien(s)",
+  ]);
+});
+
+test("more ties with a known pay than current ties fails", () => {
+  const summary = { ...CONSISTENT_SUMMARY, pay_known: 6 };
+  assert.deepEqual(checkLobbywatch(lobbywatch(MEMBERS, CONSISTENT_SECTORS, summary), PARLIAMENT).errors, [
+    "rémunération connue pour 6 liens, plus que les 5 liens actuels",
+  ]);
 });
 
 test("checkLobbywatch passes on the committed files", () => {
