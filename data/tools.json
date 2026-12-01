@@ -51,11 +51,17 @@
       "id": "easyvote",
       "name": "easyvote",
       "description": "Objets de votation expliqués simplement.",
-      "url": "https://www.easyvote.ch",
+      "url": "https://www.easyvote.ch/fr",
       "status": "verified",
-      "checked_on": "2026-11-16",
-      "evidence": "Titre de la page : Politik, einfach verständlich und neutral erklärt mit easyvote - easyvote.ch",
-      "previous_urls": []
+      "checked_on": "2026-12-01",
+      "evidence": "Titre de la page : Informe-toi de manière accessible et neutre avec easyvote! - easyvote.ch",
+      "previous_urls": [
+        {
+          "url": "https://www.easyvote.ch",
+          "seen_on": "2026-11-16",
+          "note": "Page d'accueil en allemand ; remplacée par la version française à la demande du mainteneur."
+        }
+      ]
     },
     {
       "id": "swissvotes",
