@@ -22,6 +22,8 @@ export const TOOL_IDS = {
   swissvotes: "swissvotes",
   /** The list of federal members on Lobbywatch; a member's page is this address + "/" + their Lobbywatch id (data/lobbywatch.json). */
   lobbywatch: "lobbywatch",
+  /** Lobbywatch's sectors; a sector's page is this address + "/" + its Lobbywatch id (data/lobbywatch.json). */
+  lobbywatchSectors: "lobbywatch-sectors",
 } as const;
 
 /** Entries of data/tools.json listed on the "Aides à décider" page, shown in the order of tools.json. */

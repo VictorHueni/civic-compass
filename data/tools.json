@@ -98,6 +98,16 @@
       "checked_on": "2026-11-29",
       "evidence": "Titre de la page : Parlementaires – Lobbywatch.ch ; liste des parlementaires fédéraux par canton, en français (rendu dans Chromium sans tête)",
       "previous_urls": []
+    },
+    {
+      "id": "lobbywatch-sectors",
+      "name": "Lobbywatch, secteurs",
+      "description": "Les secteurs (branches) de Lobbywatch ; la page d'un secteur est cette adresse suivie de son id (data/lobbywatch.json).",
+      "url": "https://daten.lobbywatch.ch/fr/branche",
+      "status": "verified",
+      "checked_on": "2026-12-01",
+      "evidence": "Réponse 200, titre de la page : « Branches », Lobbywatch.ch ; /fr/branche/9 titrée « Économie » et /fr/branche/18 « Communication », réponse 200 (curl, 01.12.2026)",
+      "previous_urls": []
     }
   ]
 }

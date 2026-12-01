@@ -4,8 +4,9 @@
  * from the data through the model; this module only places them. Federal only: no territory to choose (app.ts).
  */
 import { $, escapeHtml as esc } from "./dom.ts";
-import { lobbiesView, type LobbiesView } from "./lobbies-model.ts";
-import { lobbywatch, parliament } from "./referential.ts";
+import { lobbiesView, type LobbiesView, type SectorsView } from "./lobbies-model.ts";
+import { TOOL_IDS } from "./links.ts";
+import { lobbywatch, parliament, toolUrl } from "./referential.ts";
 
 /** One count of the top row: the figure, what it counts, and its own source line. */
 function count(c: { figure: string; label: string; source: string }): string {
@@ -15,11 +16,38 @@ function count(c: { figure: string; label: string; source: string }): string {
   );
 }
 
+const external = (href: string, text: string) => '<a href="' + esc(href) + '" target="_blank" rel="noopener noreferrer">' + esc(text) + "</a>";
+
+/** « Les liens par secteur, selon Lobbywatch »: one link per sector to its page on Lobbywatch, then the notes and the credit. */
+function sectorsHtml(s: SectorsView): string {
+  const base = toolUrl(TOOL_IDS.lobbywatchSectors);
+  const rows = s.rows
+    .map(
+      (r) =>
+        '<li><a class="lobby-sector" href="' + esc(base + "/" + r.id) + '" target="_blank" rel="noopener noreferrer">' +
+        '<span class="lobby-sector__line"><span>' + esc(r.name) + "</span><b>" + esc(r.figures) + "</b></span>" +
+        '<span class="lobby-sector__track" aria-hidden="true"><span class="lobby-sector__bar" style="width:' + r.bar + '%"></span></span></a></li>',
+    )
+    .join("");
+  const c = s.credit;
+  return (
+    '<section class="lobby-sectors" aria-labelledby="t-lobby-sectors"><h2 id="t-lobby-sectors" class="lobby-sectors__title">Les liens par secteur, selon Lobbywatch</h2>' +
+    '<p class="lobby-sectors__lede">Touchez un secteur pour voir ses organisations sur Lobbywatch.</p>' +
+    '<p class="lobby-sectors__head"><span>Secteur</span><span>liens · dont rémunérés¹</span></p>' +
+    '<ul class="lobby-sectors__list">' + rows + "</ul>" +
+    '<p class="lobby-sectors__note">' + esc(s.counting) + " ¹ " + esc(s.payNote) + "</p>" +
+    '<p class="lobby-sectors__note">Source : ' + external(c.url, c.name) + ", association indépendante, export du " + esc(c.date) +
+    ", sous licence " + external(c.licenseUrl, c.license) + ". Les secteurs et les chiffres de cette section sont ceux de Lobbywatch, sous la même licence.</p>" +
+    "</section>"
+  );
+}
+
 function pageHtml(v: LobbiesView): string {
   return (
     '<p class="kicker">Transparence › Lobbies</p><h1 id="t-lobbies" class="h-page">Lobbies au Parlement fédéral</h1>' +
     '<p class="lede">' + esc(v.intro) + "</p>" +
     '<div class="lobby-counts">' + count(v.declared) + count(v.recorded) + "</div>" +
+    sectorsHtml(v.sectors) +
     '<a class="fact-sheet__link lobby-members" href="#institutions"><span>Les liens de chaque élu<small>Qui gouverne et qui siège : touchez un parti, puis un nom</small></span>' +
     '<span aria-hidden="true">→</span></a>'
   );

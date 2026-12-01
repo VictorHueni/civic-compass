@@ -188,6 +188,19 @@ footer.site-footer p{margin:0 0 8px;max-width:75ch}
 .lobby-count__label{font-size:.85rem}
 .lobby-count__source{font-size:.72rem;color:var(--cc-muted)}
 .lobby-members{max-width:60ch}
+/* « Les liens par secteur, selon Lobbywatch » (#83): one link per sector, its figures and a bar against the largest. */
+.lobby-sectors{display:flex;flex-direction:column;gap:4px;max-width:60ch;margin:0 0 24px}
+.lobby-sectors__lede{margin:0 0 6px;font-size:.95rem}
+.lobby-sectors__title{margin:0 0 4px;font-size:1.2rem}
+.lobby-sectors__head{display:flex;justify-content:space-between;gap:8px;margin:6px 0 0;font-size:.8rem;color:var(--cc-muted)}
+.lobby-sectors__list{list-style:none;margin:0;padding:0}
+.lobby-sector{display:flex;flex-direction:column;justify-content:center;gap:4px;min-height:44px;padding:6px 0;border-bottom:1px solid var(--cc-border);text-decoration:none;color:var(--cc-text)}
+.lobby-sector__line{display:flex;justify-content:space-between;gap:8px;font-size:.92rem;overflow-wrap:anywhere}
+.lobby-sector__line b{flex:none;font-variant-numeric:tabular-nums}
+.lobby-sector:hover .lobby-sector__line>span,.lobby-sector:focus-visible .lobby-sector__line>span{color:var(--cc-accent);text-decoration:underline}
+.lobby-sector__track{display:block;height:8px;background:var(--cc-surface);border-radius:4px;overflow:hidden}
+.lobby-sector__bar{display:block;height:8px;background:var(--cc-text);border-radius:4px}
+.lobby-sectors__note{margin:6px 0 0;font-size:.8rem;color:var(--cc-muted)}
 .past-ballot{margin:0 0 40px}
 .past-ballot__title{margin:0 0 4px;font-size:1.3rem}
 .past-ballot__sub{margin:0 0 12px;color:var(--cc-muted);font-size:.95rem}

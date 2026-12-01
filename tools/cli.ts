@@ -63,7 +63,7 @@ const HELP = `Outil local de la Boussole citoyenne.
   node tools/cli.ts media-fingerprint  lit un nom sur l'entrée standard et affiche son empreinte, pour un retrait (US-24)
   npm run media-register               écrit data/${DATA_FILES.media_register.file} (registre du commerce) et liste les différences avec data/${DATA_FILES.media_ownership.file}
   npm run campaign-financing           écrit data/${DATA_FILES.campaign_financing.file} (Contrôle fédéral des finances), retraits de data/${DATA_FILES.donor_removals.file} appliqués
-  npm run lobbywatch                   écrit data/${DATA_FILES.lobbywatch.file} (id et nombre de liens Lobbywatch des membres de data/${DATA_FILES.parliament.file})
+  npm run lobbywatch                   écrit data/${DATA_FILES.lobbywatch.file} (id et nombre de liens Lobbywatch des membres de data/${DATA_FILES.parliament.file}, liens par secteur)
   npm run archive-ballot               après le vote, copie data/${DATA_FILES.ballot.file} et data/${DATA_FILES.campaign_financing.file} dans data/${PAST_BALLOTS_DIR}/<date>/
   npm run past-ballots                 met à jour data/${PAST_BALLOTS_DIR}/ sans réseau : retraits de data/${DATA_FILES.donor_removals.file} appliqués, dons de plus de cinq ans retirés
 
