@@ -4,9 +4,9 @@
  * from the data through the model; this module only places them. Federal only: no territory to choose (app.ts).
  */
 import { $, escapeHtml as esc } from "./dom.ts";
-import { lobbiesView, type LobbiesView, type SectorsView } from "./lobbies-model.ts";
+import { lobbiesView, type BadgesView, type LobbiesView, type SectorsView } from "./lobbies-model.ts";
 import { TOOL_IDS } from "./links.ts";
-import { lobbywatch, parliament, toolUrl } from "./referential.ts";
+import { accessBadges, lobbywatch, parliament, stateSiteUrl, toolUrl } from "./referential.ts";
 
 /** One count of the top row: the figure, what it counts, and its own source line. */
 function count(c: { figure: string; label: string; source: string }): string {
@@ -42,6 +42,21 @@ function sectorsHtml(s: SectorsView): string {
   );
 }
 
+/** « Qui entre au Palais fédéral ? »: the badge rule, then the counts per council (never a name), each register linked by its id. */
+function badgesHtml(b: BadgesView): string {
+  const counts = b.counts
+    .map((c) => '<div class="lobby-badge"><span class="lobby-badge__figure">' + esc(c.figure) + '</span><span class="lobby-badge__label">' + esc(c.label) + "</span></div>")
+    .join("");
+  const links = b.source.links.map((l) => external(stateSiteUrl(l.register), l.text)).join(", ");
+  return (
+    '<section class="lobby-badges" aria-labelledby="t-lobby-badges"><h2 id="t-lobby-badges" class="lobby-badges__title">Qui entre au Palais fédéral ?</h2>' +
+    "<p>Chaque parlementaire peut donner un badge d'accès permanent à deux personnes. Il n'existe pas de registre des lobbyistes en Suisse.</p>" +
+    '<div class="lobby-badges__counts">' + counts + "</div>" +
+    '<p class="lobby-badges__note">Les autres badges vont aux collaborateurs personnels et aux invités. ' + esc(b.source.lead) + " (" + links + ").</p>" +
+    "</section>"
+  );
+}
+
 function pageHtml(v: LobbiesView): string {
   return (
     '<p class="kicker">Transparence › Lobbies</p><h1 id="t-lobbies" class="h-page">Lobbies au Parlement fédéral</h1>' +
@@ -49,10 +64,11 @@ function pageHtml(v: LobbiesView): string {
     '<div class="lobby-counts">' + count(v.declared) + count(v.recorded) + "</div>" +
     sectorsHtml(v.sectors) +
     '<a class="fact-sheet__link lobby-members" href="#institutions"><span>Les liens de chaque élu<small>Qui gouverne et qui siège : touchez un parti, puis un nom</small></span>' +
-    '<span aria-hidden="true">→</span></a>'
+    '<span aria-hidden="true">→</span></a>' +
+    badgesHtml(v.badges)
   );
 }
 
 export function start(): void {
-  $("lobbies").innerHTML = pageHtml(lobbiesView({ parliament, lobbywatch }));
+  $("lobbies").innerHTML = pageHtml(lobbiesView({ parliament, lobbywatch, badges: accessBadges }));
 }

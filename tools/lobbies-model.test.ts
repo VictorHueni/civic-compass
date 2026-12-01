@@ -7,7 +7,17 @@
 import { strict as assert } from "node:assert";
 import { test } from "node:test";
 import { lobbiesView } from "../src/site/lobbies-model.ts";
-import type { Interest, Lobbywatch, LobbywatchSector, LobbywatchSummary, Parliament, ParliamentPerson } from "../src/types.ts";
+import type { AccessBadgeCount, Interest, Lobbywatch, LobbywatchSector, LobbywatchSummary, Parliament, ParliamentPerson } from "../src/types.ts";
+
+const badge = (council: AccessBadgeCount["council"], count: number, register_on = "2026-11-02"): AccessBadgeCount => ({
+  council,
+  count,
+  register_on,
+  evidence: "Compté dans un registre fictif",
+  register: "register-" + council.toLowerCase(),
+});
+/** The badge data of the sections that do not test them. */
+const BADGES = [badge("CN", 10), badge("CE", 5)];
 
 const tie = (isPaid: boolean): Interest => ({
   designation: "Organisation fictive",
@@ -53,7 +63,7 @@ const lobbywatch = (members: Lobbywatch["members"], retrieved_on = "2026-11-28")
 const NO_LOBBYWATCH = lobbywatch([]);
 
 test("the declared count: the members' ties and how many are paid, with the Parliament and its retrieval date", () => {
-  const v = lobbiesView({
+  const v = lobbiesView({ badges: BADGES,
     parliament: parliament([person(1, "CN", ties(2, 1)), person(2, "CE", ties(1, 2))]),
     lobbywatch: NO_LOBBYWATCH,
   });
@@ -64,7 +74,7 @@ test("the declared count: the members' ties and how many are paid, with the Parl
 });
 
 test("the Lobbywatch count: the sum of the members' counts, declared or not, with Lobbywatch and its export date", () => {
-  const v = lobbiesView({
+  const v = lobbiesView({ badges: BADGES,
     parliament: parliament([person(1, "CN", ties(1, 0))]),
     lobbywatch: lobbywatch([
       { parliament_id: 1, lobbywatch_id: 10, ties: 7 },
@@ -79,7 +89,7 @@ test("the Lobbywatch count: the sum of the members' counts, declared or not, wit
 
 test("0 and 1 take the singular, 2 the plural, for the ties and for the paid ones", () => {
   const labels = (paid: number, unpaid: number, recorded: number) => {
-    const v = lobbiesView({
+    const v = lobbiesView({ badges: BADGES,
       parliament: parliament([person(1, "CN", ties(paid, unpaid))]),
       lobbywatch: lobbywatch([{ parliament_id: 1, lobbywatch_id: 10, ties: recorded }]),
     });
@@ -93,7 +103,7 @@ test("0 and 1 take the singular, 2 the plural, for the ties and for the paid one
 });
 
 test("the figures group their thousands with a no-break space, as the site's other figures", () => {
-  const v = lobbiesView({
+  const v = lobbiesView({ badges: BADGES,
     parliament: parliament([person(1, "CN", ties(1200, 879))]),
     lobbywatch: lobbywatch([
       { parliament_id: 1, lobbywatch_id: 10, ties: 7000 },
@@ -106,7 +116,7 @@ test("the figures group their thousands with a no-break space, as the site's oth
 });
 
 test("only the members of the two councils are counted, not the Federal Council or the Chancellery", () => {
-  const v = lobbiesView({
+  const v = lobbiesView({ badges: BADGES,
     parliament: parliament([person(1, "CN", ties(1, 1)), person(2, null, ties(3, 0)), person(3, "CE", null), person(4, null, null)]),
     lobbywatch: NO_LOBBYWATCH,
   });
@@ -114,7 +124,7 @@ test("only the members of the two councils are counted, not the Federal Council 
 });
 
 test("the introduction counts the members of the two councils", () => {
-  const v = lobbiesView({
+  const v = lobbiesView({ badges: BADGES,
     parliament: parliament([person(1, "CN", ties(1, 0)), person(2, "CE", []), person(3, "CN", null), person(4, null, ties(1, 0))]),
     lobbywatch: NO_LOBBYWATCH,
   });
@@ -129,7 +139,7 @@ test("the introduction counts the members of the two councils", () => {
 const sector = (id: number, name: string, ties: number, paid: number): LobbywatchSector => ({ id, name, ties, paid });
 /** The sectors section of a page whose Lobbywatch data hold these sectors and this summary. */
 const sectorsView = (sectors: LobbywatchSector[], summary: Partial<LobbywatchSummary> = {}) =>
-  lobbiesView({
+  lobbiesView({ badges: BADGES,
     parliament: parliament([]),
     lobbywatch: { ...NO_LOBBYWATCH, sectors, summary: { current_ties: 0, without_sector: 0, pay_known: 0, ...summary } },
   }).sectors;
@@ -165,12 +175,56 @@ test("the « n sur m » note says the paid figure is a minimum, unless every pay
 });
 
 test("the credit: Lobbywatch and its data page, the export date, the licence and its address", () => {
-  const v = lobbiesView({ parliament: parliament([]), lobbywatch: lobbywatch([], "2026-12-01") });
+  const v = lobbiesView({ badges: BADGES, parliament: parliament([]), lobbywatch: lobbywatch([], "2026-12-01") });
   assert.deepEqual(v.sectors.credit, {
     name: "Lobbywatch.ch",
     url: "https://lobbywatch.ch/fr/daten",
     date: "01.12.2026",
     license: "CC BY-SA 4.0",
     licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0/deed.fr",
+  });
+});
+
+/* ---------- « Qui entre au Palais fédéral ? » (#84) ---------- */
+
+/** The badges section of a page whose badge data are these. */
+const badgesView = (badges: AccessBadgeCount[]) => lobbiesView({ badges, parliament: parliament([]), lobbywatch: NO_LOBBYWATCH }).badges;
+
+test("the badge counts: the Conseil national, then the Conseil des États, each with its figure, its register's date and its register", () => {
+  const v = badgesView([badge("CE", 43), badge("CN", 195)]);
+  assert.deepEqual(
+    v.counts.map((c) => [c.council, c.count, c.figure, c.label, c.date, c.register]),
+    [
+      ["CN", 195, "195", "représentants de milieux intéressés, Conseil national", "02.11.2026", "register-cn"],
+      ["CE", 43, "43", "représentants de milieux intéressés, Conseil des États", "02.11.2026", "register-ce"],
+    ],
+  );
+});
+
+test("a badge count of 0 or 1 takes the singular, 2 the plural, and thousands are grouped", () => {
+  const first = (count: number) => {
+    const c = badgesView([badge("CN", count), badge("CE", 2)]).counts[0];
+    return [c.figure, c.label];
+  };
+  assert.deepEqual(first(0), ["0", "représentant de milieux intéressés, Conseil national"]);
+  assert.deepEqual(first(1), ["1", "représentant de milieux intéressés, Conseil national"]);
+  assert.deepEqual(first(2), ["2", "représentants de milieux intéressés, Conseil national"]);
+  assert.deepEqual(first(1200), ["1 200", "représentants de milieux intéressés, Conseil national"]);
+});
+
+test("the source line names the registers' date once when they share it, else each register's own date", () => {
+  assert.deepEqual(badgesView([badge("CN", 195), badge("CE", 43)]).source, {
+    lead: "Comptés par nous dans le registre des accrédités du 02.11.2026",
+    links: [
+      { text: "Conseil national", register: "register-cn" },
+      { text: "Conseil des États", register: "register-ce" },
+    ],
+  });
+  assert.deepEqual(badgesView([badge("CN", 195, "2026-12-07"), badge("CE", 43)]).source, {
+    lead: "Comptés par nous dans le registre des accrédités de chaque conseil",
+    links: [
+      { text: "Conseil national, état au 07.12.2026", register: "register-cn" },
+      { text: "Conseil des États, état au 02.11.2026", register: "register-ce" },
+    ],
   });
 });

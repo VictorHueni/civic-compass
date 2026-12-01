@@ -5,11 +5,12 @@
  *
  * The page is a list of sections, each a field of LobbiesView: the introduction and the two top counts, each with its
  * own source line (the Parliament's declared ties, Lobbywatch's recorded ties, never mixed), then Lobbywatch's sectors
- * with their lines and credit. A later section (the access badges) adds its field here, and its data to LobbiesData.
+ * with their lines and credit, then the access badges counted by hand in each council's register (data/access-badges.json):
+ * counts only, never a holder's name.
  *
  * Pure functions, without DOM or data import, shared by the site and the tests.
  */
-import type { Lobbywatch, Parliament } from "../types.ts";
+import { COUNCILS, type AccessBadgeCount, type Council, type Lobbywatch, type Parliament } from "../types.ts";
 import { amount } from "./financing-model.ts";
 import { membersOf } from "./parliament.ts";
 import { swissDate } from "./text.ts";
@@ -18,6 +19,8 @@ import { swissDate } from "./text.ts";
 export interface LobbiesData {
   parliament: Parliament;
   lobbywatch: Lobbywatch;
+  /** data/access-badges.json, kept by hand. */
+  badges: AccessBadgeCount[];
 }
 
 /** The ties the members declared to the Parliament (the register shown per member by US-29), all members together. */
@@ -75,12 +78,54 @@ export interface LobbywatchCredit {
   licenseUrl: string;
 }
 
+/** The « représentants de milieux intéressés » holding a badge from a member of one council: a count, never a name. */
+export interface BadgeCount {
+  council: Council;
+  count: number;
+  figure: string;
+  label: string;
+  /** The register's date, DD.MM.YYYY. */
+  date: string;
+  /** The register's id in data/state-sites.json. */
+  register: string;
+}
+
+/** « Qui entre au Palais fédéral ? ». */
+export interface BadgesView {
+  /** The Conseil national, then the Conseil des États. */
+  counts: BadgeCount[];
+  /** Who counted, in which registers and as of when: `lead`, then one link per register (its address read by id). */
+  source: { lead: string; links: { text: string; register: string }[] };
+}
+
 export interface LobbiesView {
   /** The line under the title, with the number of members. */
   intro: string;
   declared: DeclaredCount;
   recorded: RecordedCount;
   sectors: SectorsView;
+  badges: BadgesView;
+}
+
+const COUNCIL_NAMES: Record<Council, string> = { CN: "Conseil national", CE: "Conseil des États" };
+
+function badgesView(badges: AccessBadgeCount[]): BadgesView {
+  const counts = COUNCILS.flatMap((council) => badges.filter((b) => b.council === council)).map((b) => ({
+    council: b.council,
+    count: b.count,
+    figure: amount(b.count),
+    label: plural(b.count, "représentant", "représentants") + " de milieux intéressés, " + COUNCIL_NAMES[b.council],
+    date: swissDate(b.register_on),
+    register: b.register,
+  }));
+  const oneDate = counts.every((c) => c.date === counts[0]?.date);
+  return {
+    counts,
+    source: {
+      lead: "Comptés par nous dans le registre des accrédités " + (oneDate ? "du " + (counts[0]?.date ?? "") : "de chaque conseil"),
+      links: counts.map((c) => ({ text: COUNCIL_NAMES[c.council] + (oneDate ? "" : ", état au " + c.date), register: c.register })),
+    },
+  };
 }
 
 /** French agreement: 0 and 1 take the singular. */
@@ -137,5 +182,6 @@ export function lobbiesView(data: LobbiesData): LobbiesView {
       source: data.lobbywatch.attribution + ", export du " + swissDate(data.lobbywatch.retrieved_on),
     },
     sectors: sectorsView(data.lobbywatch),
+    badges: badgesView(data.badges),
   };
 }

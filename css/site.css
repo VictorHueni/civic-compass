@@ -201,6 +201,15 @@ footer.site-footer p{margin:0 0 8px;max-width:75ch}
 .lobby-sector__track{display:block;height:8px;background:var(--cc-surface);border-radius:4px;overflow:hidden}
 .lobby-sector__bar{display:block;height:8px;background:var(--cc-text);border-radius:4px}
 .lobby-sectors__note{margin:6px 0 0;font-size:.8rem;color:var(--cc-muted)}
+/* « Qui entre au Palais fédéral ? » (#84): the badge counts per council, never a name. */
+.lobby-badges{display:flex;flex-direction:column;gap:8px;max-width:60ch;margin:24px 0 0;padding:14px;background:var(--cc-surface);border-radius:6px}
+.lobby-badges p{margin:0;font-size:.92rem}
+.lobby-badges__title{margin:0;font-size:1.2rem}
+.lobby-badges__counts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.lobby-badge{display:flex;flex-direction:column;gap:2px;min-width:0;padding:10px;background:#fff;border-radius:4px;overflow-wrap:anywhere}
+.lobby-badge__figure{font-family:Font-Bold,Hind,Fallback-font,sans-serif;font-size:1.4rem;line-height:1.2;font-variant-numeric:tabular-nums}
+.lobby-badge__label{font-size:.8rem}
+.lobby-badges p.lobby-badges__note{font-size:.8rem;color:var(--cc-muted)}
 .past-ballot{margin:0 0 40px}
 .past-ballot__title{margin:0 0 4px;font-size:1.3rem}
 .past-ballot__sub{margin:0 0 12px;color:var(--cc-muted);font-size:.95rem}
