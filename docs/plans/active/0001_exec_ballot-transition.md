@@ -52,7 +52,7 @@ Principles:
 6. **The site keeps working from disk.** The kept ballots are bundled at build time; `dist/index.html` works opened from disk with the network cut after every milestone (goal 4).
 
 **Overall Status:** in-progress
-**Current Increment:** 08
+**Current Increment:** 09
 
 ## Increment Plan
 
@@ -253,7 +253,9 @@ Prediction:
 
 ### Increment 08: The transition procedure in the README
 
-**Status:** pending
+**Status:** done
+
+As built (2026-12-01, docs): `README.md` gains « Passer au scrutin suivant » after « Outil local » (archive, the next ballot from the communiqué with null for what is not published, `npm run campaign-financing`, the gate, then each step as its source publishes), the `data/ballot.json` entry says what null means, a `data/ballots/<date>/` entry, the two commands in « Outil local »; « Financement des campagnes : corrections et retraits » gains « Les scrutins gardés » (the five-year rule with OFipo art. 17 al. 1, wording read again on Fedlex on 2026-12-01) and `npm run past-ballots` in step 3 of a removal; the sentence « les donateurs d'un scrutin passé quittent le site avec lui » is replaced, since a kept ballot now keeps them. `CLAUDE.md`: `data/ballots/` is never edited by hand. Milestone M2 done.
 
 Scope:
 
@@ -379,5 +381,5 @@ Exit criteria:
 | Milestone | Increments | Status | Coherent Outcome | Standalone Test Gate | Exit Criteria | Commit Guidance |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
 | M1: Kept ballots (US-32 data) | 01-04 | done | `data/ballots/<date>/` loaded, checked and link-checked; the five-year rule; `npm run past-ballots` applies removals and expiry; `npm run archive-ballot` keeps 29.11.2026; a notice when the ballot is past | `npm test && npm run check && npm run links` | 29.11.2026 kept byte for byte; a removed or expired donor in a kept ballot fails the check | `feat(ballot): …`, PR "feat(ballot): keep past ballots with their financing" |
-| M2: Switch to 28.02.2027 | 05-08 | pending | The site shows 28.02.2027 with option A's « pas encore relevé » on each step; no hard-coded date; the procedure written | `npm test && npm run check && npm run links && npm run build`, from disk at 360 px | Matches A1 and A2; the kept 29.11 files unchanged | PR "feat(ballot): move to the ballot of 28 February 2027" |
+| M2: Switch to 28.02.2027 | 05-08 | done | The site shows 28.02.2027 with option A's « pas encore relevé » on each step; no hard-coded date; the procedure written | `npm test && npm run check && npm run links && npm run build`, from disk at 360 px | Matches A1 and A2; the kept 29.11 files unchanged | PR "feat(ballot): move to the ballot of 28 February 2027" |
 | M3: « Votations passées » (US-32 page) | 09-12 | pending | The page lists 29.11.2026 with recommendations, budgets, donations and their leaving date; a kept item opens its three steps; the slice closed in the PRD and Research-0004 | `npm test && npm run check && npm run build`, from disk offline at 360 px | Matches artboard C; criteria of US-32 ticked | PR "feat(ballot): show past ballots and their money" |
