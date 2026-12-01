@@ -194,6 +194,34 @@ export const STATE_SITE_SCHEMA: Schema<StateSite> = {
 export type Tool = LinkEntry;
 export const TOOL_SCHEMA: Schema<Tool> = LINK_ENTRY_SCHEMA;
 
+/* ---------- Access badges ---------- */
+
+/** The two chambers of the federal Parliament, by the Parliament's abbreviation. */
+export const COUNCILS = ["CN", "CE"] as const;
+export type Council = (typeof COUNCILS)[number];
+
+/**
+ * The « représentants de milieux intéressés » holding a permanent badge from a member of one council, counted by hand in
+ * that council's register of accredited persons (PRD-0001 US-33, US-34). A count only: never a holder's name.
+ */
+export interface AccessBadgeCount {
+  council: Council;
+  count: number;
+  /** The date the register states (« Stand / état / stato »). */
+  register_on: string;
+  /** How the count was made, and in which document. */
+  evidence: string;
+  /** The id of that council's register in data/state-sites.json. */
+  register: string;
+}
+export const ACCESS_BADGE_COUNT_SCHEMA: Schema<AccessBadgeCount> = {
+  council: { kind: "enum", values: COUNCILS },
+  count: { kind: "integer" },
+  register_on: { kind: "date" },
+  evidence: { kind: "string" },
+  register: { kind: "string" },
+};
+
 /* ---------- Ballot ---------- */
 
 export const RECOMMENDATIONS = ["yes", "no"] as const;
@@ -955,6 +983,11 @@ export interface LobbywatchFile {
   _readme: string;
   lobbywatch: Lobbywatch;
 }
+/** Kept by hand: one count of badge holders per council (PRD-0001 US-34); README « Lobbies : recompter les badges ». */
+export interface AccessBadgesFile {
+  _readme: string;
+  access_badges: AccessBadgeCount[];
+}
 /** Kept by hand: the fingerprints of donors removed on request (US-27); `npm run campaign-financing` applies them. */
 export interface DonorRemovalsFile {
   _readme: string;
@@ -1035,6 +1068,10 @@ export const DATA_FILES = {
     file: "lobbywatch.json",
     schema: { _readme: { kind: "string" }, lobbywatch: { kind: "object", schema: LOBBYWATCH_SCHEMA } } satisfies Schema<LobbywatchFile>,
   },
+  access_badges: {
+    file: "access-badges.json",
+    schema: { _readme: { kind: "string" }, access_badges: list(ACCESS_BADGE_COUNT_SCHEMA) } satisfies Schema<AccessBadgesFile>,
+  },
 } as const;
 
 /** The whole referential, once loaded. */
@@ -1052,4 +1089,5 @@ export interface Referential {
   campaign_financing: CampaignFinancing;
   donor_removals: Removal[];
   lobbywatch: Lobbywatch;
+  access_badges: AccessBadgeCount[];
 }

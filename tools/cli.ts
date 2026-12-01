@@ -45,6 +45,7 @@ import { checkMedia, fingerprint, mediaSummary, staleMedia } from "./media.ts";
 import { runMediaRegister } from "./media-register.ts";
 import { runCampaignFinancing } from "./campaign-financing.ts";
 import { checkLobbywatch, runLobbywatch } from "./lobbywatch.ts";
+import { checkAccessBadges } from "./access-badges.ts";
 import { checkFinancing, financingSummary } from "./financing.ts";
 import { checkInterests, interestsSummary } from "./interests.ts";
 import { ballotState, checkPastBallots, maintainPastBallots, runArchiveBallot, type KeptFolder } from "./past-ballots.ts";
@@ -189,6 +190,7 @@ function checkConsistency(d: Referential): string[] {
   for (const e of checkMedia(d.media_ownership, d.territories)) report.add([`data/${DATA_FILES.media_ownership.file}`], e);
   for (const e of checkFinancing(d.campaign_financing, d.ballot, d.donor_removals)) report.add([`data/${DATA_FILES.campaign_financing.file}`], e);
   for (const e of checkLobbywatch(d.lobbywatch, d.parliament).errors) report.add([`data/${DATA_FILES.lobbywatch.file}`], e);
+  for (const e of checkAccessBadges(d.access_badges, d.state_sites)) report.add([`data/${DATA_FILES.access_badges.file}`], e);
 
   // Entries the site links to by id (src/site/links.ts).
   // The site shows only verified links, so an entry it links to directly must be verified.
