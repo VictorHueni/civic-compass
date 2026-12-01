@@ -52,7 +52,7 @@ Principles:
 6. **The site keeps working from disk.** The kept ballots are bundled at build time; `dist/index.html` works opened from disk with the network cut after every milestone (goal 4).
 
 **Overall Status:** in-progress
-**Current Increment:** 10
+**Current Increment:** 11
 
 ## Increment Plan
 
@@ -300,7 +300,9 @@ Exit criteria:
 
 ### Increment 10: What the past page shows
 
-**Status:** pending
+**Status:** done
+
+As built (2026-12-01, code): `pastBallotView(kept)` returns ISO dates; the page formats them (`swissDate`) and writes « dons retirés le JJ.MM.AAAA » from `donations_left_on`. Recommendation counts, the Federal Council's and the budgets are asserted against artboard C (a kept ballot's budgets never change); the donations are read from the kept file by the test, since `npm run past-ballots` empties them on 11.05.2031. `donations_leave_on` is `donationsLeaveOn(financing)`, null by itself once the donations are emptied. Artboard C's « jusqu'au 29.11.2031, cinq ans après le vote » predates decision 3: the page will say 11.05.2031. An item without CDF declaration gives `budgets: null`. Mutations: free not counted, sides swapped, latest declaration date, donations of one item, either date dropped, an item's total zeroed, zero budgets for null: each turned a test red. `npm test` 186 pass, 0 fail; `npm run check` exit 0.
 
 Scope:
 
