@@ -185,22 +185,30 @@ export function removalOf(donor: Donor, removed: Set<string>): string | undefine
   return names.map(fingerprint).find((f) => removed.has(f));
 }
 
+/** Where a financing file's ballot lives and how to fix it, for the messages of checkFinancing. */
+export interface FinancingOrigin {
+  ballot: string;
+  remedy: string;
+}
+const CURRENT_BALLOT: FinancingOrigin = { ballot: "data/ballot.json", remedy: "relancer npm run campaign-financing" };
+
 /**
  * The rules of npm run check for data/campaign-financing.json: its items are exactly the ballot's items with a CDF id
  * (a past ballot's file fails, so that its donors leave the site with it, US-27); no named donor matches a removal
  * (the message gives the start of the fingerprint, never the name); every donation's receiver has a campaign in its item.
+ * `origin` names the ballot file and the remedy in the messages: a kept past ballot (tools/past-ballots.ts) is never regenerated.
  */
-export function checkFinancing(f: CampaignFinancing, b: Ballot, removals: Removal[]): string[] {
+export function checkFinancing(f: CampaignFinancing, b: Ballot, removals: Removal[], origin = CURRENT_BALLOT): string[] {
   const errors: string[] = [];
-  const rerun = "relancer npm run campaign-financing";
+  const rerun = origin.remedy;
   const wanted = new Map(b.items.filter((i) => i.financing_id !== null).map((i) => [i.id, i.financing_id]));
   for (const item of f.items) {
     if (wanted.get(item.ballot_item) !== item.financing_id) {
-      errors.push(`objet ${item.ballot_item} (CDF ${item.financing_id}) absent de data/ballot.json ou d'un autre id : fichier d'un autre scrutin, ${rerun}`);
+      errors.push(`objet ${item.ballot_item} (CDF ${item.financing_id}) absent de ${origin.ballot} ou d'un autre id : fichier d'un autre scrutin, ${rerun}`);
     }
   }
   for (const [id, financingId] of wanted) {
-    if (!f.items.some((i) => i.ballot_item === id)) errors.push(`objet ${id} (CDF ${financingId}) de data/ballot.json absent : ${rerun}`);
+    if (!f.items.some((i) => i.ballot_item === id)) errors.push(`objet ${id} (CDF ${financingId}) de ${origin.ballot} absent : ${rerun}`);
   }
   const removed = new Set(removals.map((r) => r.fingerprint));
   for (const item of f.items) {

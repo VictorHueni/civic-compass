@@ -7,11 +7,12 @@ import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
-import { DATA_FILES, type Ballot, type BallotItem, type CampaignFinancingFile, type Removal } from "../src/types.ts";
+import { DATA_FILES, type Ballot, type CampaignFinancingFile, type Removal } from "../src/types.ts";
 import { DISCLAIMER_KEY, exportUrl, runCampaignFinancing, SOURCE_PAGE, TRANSLATIONS, TREE } from "./campaign-financing.ts";
 import { checkFinancing, readFinancing, removalOf } from "./financing.ts";
 import { fingerprint } from "./media.ts";
 import { checkFile, Report } from "./schema.ts";
+import { ballot, item } from "./test-ballots.ts";
 import { readWorkbook } from "./xlsx.ts";
 
 const EXPORTS: Record<number, Buffer> = {
@@ -20,12 +21,6 @@ const EXPORTS: Record<number, Buffer> = {
 };
 const DISCLAIMER = "Le CDF souligne qu'il publie les données telles qu'elles lui ont été transmises.";
 
-function item(id: string, financingId: number | null): BallotItem {
-  return { id, short: id, title: id, question: "?", yes: "", no: "", federal_council: null, url: "https://www.admin.ch/", parties: {}, financing_id: financingId };
-}
-function ballot(...items: BallotItem[]): Ballot {
-  return { date: "2026-11-29", label: "", voting_material: "", page: "https://www.admin.ch/", brochure: "https://www.admin.ch/", items, cantons: {}, sources: [] };
-}
 const BALLOT = ballot(item("avs", 33), item("couples", 35));
 
 type Answer = { status: number; body: Buffer | string };

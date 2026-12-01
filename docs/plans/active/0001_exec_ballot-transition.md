@@ -46,28 +46,29 @@ Principles:
 
 1. One increment equals one coherent change set.
 2. Every increment is test-driven: write-first tests observed red, then a green test gate.
-3. **The pure modules carry the logic.** The rules on kept ballots (`tools/past-ballots.ts`), the archive and maintenance commands (network-free, disk passed in, as `tools/campaign-financing.ts`), the next ballot's status lines and the past page's summaries (`src/site/ballot-model.ts`, `src/site/past-ballots-model.ts`) are unit-tested with `node --test`. The code that writes HTML is exempt from red-first and checked on the built site, as elsewhere.
+3. **The pure modules carry the logic.** The rules on kept ballots live in one module, `tools/past-ballots.ts` (design pass of 2026-11-29, owner-approved), whose interface is four functions: `checkPastBallots(folders, next, removals, today)` (every rule, returning the valid kept ballots and the errors), `maintainPastBallots(kept, removals, today)` (what `npm run past-ballots` would write, pure), `ballotState(next, kept, today)` (« upcoming », « to-archive » or « archived », for the check's notice and the archive's refusal) and `runArchiveBallot(next, kept, today, deps)` (the copy passed in). The check derives its removal and expiry errors from `maintainPastBallots`, so it fails exactly when the command would write, and those two rules exist once. The module never reads the disk: `tools/cli.ts` reads `data/ballots/*/` into `{ name, ballot, financing }` and writes what the module returns, as for the other commands; the folder name `ballots` is a constant next to `DATA_FILES` in `src/types.ts`, read by the check, the links and the build. The next ballot's status lines and the past page's summaries (`src/site/ballot-model.ts`, `src/site/past-ballots-model.ts`) are unit-tested with `node --test`. The code that writes HTML is exempt from red-first and checked on the built site, as elsewhere.
 4. **A kept ballot is never retyped.** It is copied by a command, then changed only by `npm run past-ballots`; its URLs stay checked by `npm run links`.
 5. **Never claim what was not checked.** An empty field says « pas encore relevé », what the site recorded, never what the source did or did not publish.
 6. **The site keeps working from disk.** The kept ballots are bundled at build time; `dist/index.html` works opened from disk with the network cut after every milestone (goal 4).
 
-**Overall Status:** pending
-**Current Increment:** --
+**Overall Status:** in-progress
+**Current Increment:** 05
 
 ## Increment Plan
 
 ### Increment 01: Kept ballots loaded and checked
 
-**Status:** pending
+**Status:** done
+
+As built (2026-11-29): a kept date equal to the next ballot's passes, since between increment 04's archive and increment 07's switch `data/ballot.json` still holds the archived ballot; the first rule (« on or after ») would have failed the check in that interval, found by running the check on a scratch copy of `data/` with a kept folder. `checkFinancing` gained an optional `origin` (the ballot file and the remedy in its messages), so that a kept ballot's mismatch says « rétablir le dossier depuis git, ne jamais le régénérer » instead of « relancer npm run campaign-financing »; its messages for `data/ballot.json` are unchanged. Kept ballots are checked against no removal here: increment 03's `maintainPastBallots` owns that rule. Two items with different CDF ids give one error, not two, as `checkFinancing` already did.
 
 Scope:
 
-1. **Write first, expect red:** new `tools/past-ballots.test.ts` (no test covers kept ballots; the builders `item()` and `ballot()` of `tools/campaign-financing.test.ts` and `financingFile()` of `tools/financing.test.ts` move to a shared `tools/test-ballots.ts`, as `tools/test-zip.ts` was, and both files import them). Cases of `checkPastBallots(kept, next, removals)`:
-   - A kept ballot whose files pass their schemas and `checkFinancing` gives no error.
-   - A folder name that is not its ballot's `date`, a kept date on or after the next ballot's date, and two kept ballots with the same date each fail, naming the folder.
-   - A named donor of a kept ballot matching a removal fails, giving the fingerprint's start and never the name, and saying « relancer npm run past-ballots ».
-   - A kept folder missing either file fails, naming it (decision 4 drops the donations, never the file).
-2. `tools/past-ballots.ts` (new): `readPastBallots(dataDir)` (each `data/ballots/<date>/`, validated with `DATA_FILES.ballot` and `DATA_FILES.campaign_financing` schemas through `checkFile`) and `checkPastBallots`; `tools/cli.ts`: `cmdCheck` adds their errors and « votations passées : N » to its summary line.
+1. **Write first, expect red:** new `tools/past-ballots.test.ts` (no test covers kept ballots; the builders `item()` and `ballot()` of `tools/campaign-financing.test.ts` and `financingFile()` of `tools/financing.test.ts` move to a shared `tools/test-ballots.ts`, as `tools/test-zip.ts` was, and both files import them). Cases of `checkPastBallots(folders, next, removals, today)`:
+   - A folder whose files pass their schemas and `checkFinancing` gives no error and one kept ballot; several come back latest first.
+   - A folder name that is not its ballot's `date`, and a kept date after the next ballot's date, each fail, naming the folder (two folders cannot share a name, so no duplicate rule); a kept date equal to the next ballot's passes, the state between the archive and the switch.
+   - A folder missing either file, or with a file that fails its schema, fails, naming the folder and the file, and is left out of `kept` (decision 4 drops the donations, never the file).
+2. `src/types.ts`: `PAST_BALLOTS_DIR = "ballots"`. `tools/past-ballots.ts` (new): `KeptFolder`, `Kept`, `checkPastBallots`, validating with the schemas of `DATA_FILES.ballot` and `DATA_FILES.campaign_financing` through `checkFile`. `tools/cli.ts`: a reader of `data/ballots/*/` (a missing or unreadable file is `undefined`), `cmdCheck` adds the errors and « votations passées : N » to its summary line.
 3. `tools/cli.ts`: `cmdLinks` also walks `data/ballots/*/*.json`, labelled `data/ballots/<date>/<file>`.
 
 Primary files:
@@ -83,22 +84,23 @@ Test gate:
 
 Exit criteria:
 
-1. A removed donor in any kept ballot fails the check.
+1. A kept ballot whose files disagree with each other fails the check.
 2. `npm run links` lists the same 254 links as on 2026-11-29 (no kept ballot yet).
 
 ### Increment 02: The date the donations leave
 
-**Status:** pending
+**Status:** done
+
+As built (2026-11-29): the date on the committed file is a literal, « 2031-05-11 » (earliest `given_on` 2026-05-11, item `armes`), not recomputed by the test, so that it cannot agree with the code by construction. The case without donations passed on first run, its branch written in slice 1 because TypeScript requires handling an empty list; a mutation (the branch returning a date) turned it red, so it guards the branch.
 
 Scope:
 
-1. **Write first, expect red:** extend `tools/financing-model.test.ts`: `donationsLeaveOn(financing)` gives the earliest `given_on` plus five years (« 2031-05-11 » on the committed file, read by the test, not typed), a 29 February plus five years gives the 28 February, a financing without donations gives null. Extend `tools/past-ballots.test.ts`: on `today` equal to that date, `checkPastBallots` fails for a kept ballot still holding donations, saying « dons de plus de cinq ans (OFipo art. 17) : relancer npm run past-ballots »; the day before, it passes.
-2. `src/site/financing-model.ts`: `donationsLeaveOn` (shared by the check and the page, as `financingView` is); `tools/past-ballots.ts`: the rule, with `today` passed in.
+1. **Write first, expect red:** extend `tools/financing-model.test.ts`: `donationsLeaveOn(financing)` gives the earliest `given_on` plus five years (« 2031-05-11 » on the committed file, read by the test, not typed), a 29 February plus five years gives the 28 February, a financing without donations gives null.
+2. `src/site/financing-model.ts`: `donationsLeaveOn` (shared by `maintainPastBallots` and the page, as `financingView` is).
 
 Primary files:
 
 1. `src/site/financing-model.ts`, `tools/financing-model.test.ts`
-2. `tools/past-ballots.ts`, `tools/past-ballots.test.ts`
 
 Test gate:
 
@@ -110,15 +112,18 @@ Exit criteria:
 
 ### Increment 03: `npm run past-ballots`
 
-**Status:** pending
+**Status:** done
+
+As built (2026-11-29): each write carries `pending`, the words of what it does (« 1 donateur retiré à sa demande », « 3 dons de plus de cinq ans (OFipo art. 17), à retirer le 2031-10-01 »), from which the command's log and the check's error are both made; the check's error gives the count, not the fingerprint's start, since the removal is already identified in `data/donor-removals.json`. Expiry wins over removals: an expired ballot is emptied in one write. Two cases passed on first run and were proved by mutation: a ballot already emptied has neither a date nor a donor, and « nothing to change » rests on the `count === 0` guard, whose removal turned two tests red. End to end on a scratch copy of `data/` with `data/ballots/2026-11-29/` and a real donor's removal (fingerprint only, the name piped from the file to `media-fingerprint`, never printed): the check failed on the kept file, `npm run past-ballots --data` wrote it, the name was gone, the check then failed only on the current `data/campaign-financing.json`, which `npm run campaign-financing` owns; a second run said « rien à changer ». So a removal needs both commands: increment 08 writes it in the README.
 
 Scope:
 
-1. **Write first, expect red:** extend `tools/past-ballots.test.ts`, with a recording writer as `tools/campaign-financing.test.ts` does:
-   - A kept donor matching a removal becomes « removed » with value, receiver and date kept, as `applyRemovals` does at generation; the output counts removals and never prints a name.
-   - On or after the date of increment 02, a kept ballot's donations are emptied, its campaigns kept, and `donations_left_on` set to that date; before it, nothing is written.
-   - A run with nothing to change writes nothing; `data/ballot.json` and `data/campaign-financing.json` are never written.
-2. `tools/campaign-financing.ts`: `applyRemovals` exported. `src/types.ts`: `CampaignFinancing.donations_left_on` (date, optional) and its schema. `tools/past-ballots.ts`: `runPastBallots(dataDir, removals, deps)`; `tools/cli.ts`: the command `past-ballots` and `HELP`; `package.json`: `"past-ballots": "node tools/cli.ts past-ballots"`.
+1. **Write first, expect red:** extend `tools/past-ballots.test.ts`. Cases of `maintainPastBallots(kept, removals, today)`:
+   - A kept donor matching a removal comes back « removed » with value, receiver and date kept, as `applyRemovals` does at generation; the log counts removals and never holds a name.
+   - On or after `donationsLeaveOn`, a kept ballot comes back with its donations emptied, its campaigns kept and `donations_left_on` set to that date; the day before, nothing comes back.
+   - Nothing to change gives no write; a ballot already emptied is not written again.
+   - Cases of `checkPastBallots`: it fails exactly when `maintainPastBallots` would write, one error per kept ballot naming the reason (« donateur retiré (empreinte 1a2b3c4d5e6f…) » or « dons de plus de cinq ans (OFipo art. 17) ») and « relancer npm run past-ballots », never a name.
+2. `tools/campaign-financing.ts`: `applyRemovals` exported. `src/types.ts`: `CampaignFinancing.donations_left_on` (date, optional) and its schema. `tools/past-ballots.ts`: `maintainPastBallots`, and `checkPastBallots` calling it. `tools/cli.ts`: the command `past-ballots` (reads the folders through the increment 01 reader, writes each returned file into `data/ballots/<date>/`, prints the log) and `HELP`; `package.json`: `"past-ballots": "node tools/cli.ts past-ballots"`.
 
 Primary files:
 
@@ -131,18 +136,20 @@ Test gate:
 
 Exit criteria:
 
-1. A new removal reaches every kept ballot with one command, without network.
+1. A removed or expired donor in any kept ballot fails the check, and one command, without network, clears it.
 
 ### Increment 04: `npm run archive-ballot` and the past-date notice
 
-**Status:** pending
+**Status:** done
+
+As built (2026-11-29, code): `deps.copy` takes paths relative to `data/` (`ballot.json` to `ballots/2026-11-29/ballot.json`); the adapter creates the folder and copies with `COPYFILE_EXCL`, so it never overwrites a kept file even if called outside `runArchiveBallot`. The tools keep their own `swissDate`, since `src/site/dom.ts` needs the DOM types the tools' project does not compile. On 2026-11-29 the real command refused (« n'a pas encore eu lieu »); on a scratch copy of `data/` with the ballot dated 22.11.2026 the check gave the « est passé » notice, the archive copied both files byte for byte (`cmp`), the check then said « votations passées : 1 » with the « est archivé » notice, and a second run refused. Scope 3 on 2026-12-01: the real `npm run archive-ballot` copied both files into `data/ballots/2026-11-29/` (`cmp` identical to `data/ballot.json` and `data/campaign-financing.json`); `npm run check` exit 0 with « votations passées : 1 » and the notice « le scrutin du 29.11.2026 est archivé : passer au suivant (README) »; `npm test` 169 pass, 0 fail; `npm run links` 254 links, 0 broken, 4 to check by hand (agefi, anneepolitique, 24heures, tdg), as before.
 
 Scope:
 
 1. **Write first, expect red:** extend `tools/past-ballots.test.ts`:
-   - `runArchiveBallot(dataDir, deps)` with `today` after the ballot's date copies `data/ballot.json` and `data/campaign-financing.json` byte for byte to `data/ballots/<date>/`; on the date itself or before, or when the folder exists, it writes nothing and exits 1 with the reason.
-   - `ballotNotice(ballot, kept, today)` gives « le scrutin du JJ.MM.AAAA est passé : npm run archive-ballot, puis passer au suivant (README) » when the date is past and not kept, « … est archivé : passer au suivant (README) » when kept, nothing otherwise.
-2. `tools/past-ballots.ts`: both; `tools/cli.ts`: the command `archive-ballot`, `HELP`, and the notice in `cmdCheck` as « Avis (ne bloque pas) »; `package.json`: `"archive-ballot"`.
+   - `ballotState(next, kept, today)` is « upcoming » up to and including the vote day, « to-archive » after it while no kept ballot has its date, « archived » once one has.
+   - `runArchiveBallot(next, kept, today, deps)` in « to-archive » asks `deps.copy` for `data/ballot.json` and `data/campaign-financing.json` into `data/ballots/<date>/` and exits 0; in the other two states it copies nothing and exits 1, the log saying why (« le scrutin du JJ.MM.AAAA n'a pas encore eu lieu », « … est déjà archivé »).
+2. `tools/past-ballots.ts`: both. `tools/cli.ts`: the command `archive-ballot` (its `copy` is `mkdirSync` plus `copyFileSync`, byte for byte), `HELP`, and in `cmdCheck` an « Avis (ne bloque pas) » from `ballotState`: « le scrutin du JJ.MM.AAAA est passé : npm run archive-ballot, puis passer au suivant (README) » or « … est archivé : passer au suivant (README) »; `package.json`: `"archive-ballot"`.
 3. On 30.11.2026 or later, run `npm run archive-ballot` for real and commit the kept copy.
 
 Primary files:
@@ -245,7 +252,7 @@ Prediction:
 Scope:
 
 1. Exempt from red-first: documentation only.
-2. `README.md`: a section « Passer au scrutin suivant » (after the vote: `npm run archive-ballot`, edit `data/ballot.json` from the communiqué with null for what is not published, `npm run campaign-financing`, `npm run check`, `npm run links`; then fill each step as its source publishes); « Financement des campagnes : corrections et retraits » gains `npm run past-ballots` for kept ballots and the five-year rule. `CLAUDE.md`: `data/ballots/` is never edited by hand (`npm run archive-ballot`, `npm run past-ballots`).
+2. `README.md`: a section « Passer au scrutin suivant » (after the vote: `npm run archive-ballot`, edit `data/ballot.json` from the communiqué with null for what is not published, `npm run campaign-financing`, `npm run check`, `npm run links`; then fill each step as its source publishes); « Financement des campagnes : corrections et retraits » gains `npm run past-ballots` for kept ballots (a removal is applied by `npm run campaign-financing` then `npm run past-ballots`, increment 03) and the five-year rule. `CLAUDE.md`: `data/ballots/` is never edited by hand (`npm run archive-ballot`, `npm run past-ballots`).
 
 Primary files:
 
@@ -365,6 +372,6 @@ Exit criteria:
 
 | Milestone | Increments | Status | Coherent Outcome | Standalone Test Gate | Exit Criteria | Commit Guidance |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| M1: Kept ballots (US-32 data) | 01-04 | pending | `data/ballots/<date>/` loaded, checked and link-checked; the five-year rule; `npm run past-ballots` applies removals and expiry; `npm run archive-ballot` keeps 29.11.2026; a notice when the ballot is past | `npm test && npm run check && npm run links` | 29.11.2026 kept byte for byte; a removed or expired donor in a kept ballot fails the check | `feat(ballot): …`, PR "feat(ballot): keep past ballots with their financing" |
+| M1: Kept ballots (US-32 data) | 01-04 | done | `data/ballots/<date>/` loaded, checked and link-checked; the five-year rule; `npm run past-ballots` applies removals and expiry; `npm run archive-ballot` keeps 29.11.2026; a notice when the ballot is past | `npm test && npm run check && npm run links` | 29.11.2026 kept byte for byte; a removed or expired donor in a kept ballot fails the check | `feat(ballot): …`, PR "feat(ballot): keep past ballots with their financing" |
 | M2: Switch to 28.02.2027 | 05-08 | pending | The site shows 28.02.2027 with option A's « pas encore relevé » on each step; no hard-coded date; the procedure written | `npm test && npm run check && npm run links && npm run build`, from disk at 360 px | Matches A1 and A2; the kept 29.11 files unchanged | PR "feat(ballot): move to the ballot of 28 February 2027" |
 | M3: « Votations passées » (US-32 page) | 09-12 | pending | The page lists 29.11.2026 with recommendations, budgets, donations and their leaving date; a kept item opens its three steps; the slice closed in the PRD and Research-0004 | `npm test && npm run check && npm run build`, from disk offline at 360 px | Matches artboard C; criteria of US-32 ticked | PR "feat(ballot): show past ballots and their money" |

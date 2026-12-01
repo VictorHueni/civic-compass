@@ -128,3 +128,18 @@ export function financingView(f: CampaignFinancing, ballotItemId: string): Finan
     source_page: f.source_page,
   };
 }
+
+/**
+ * The day a kept ballot's donations leave the site (PRD-0001 US-32, Plan-0001-ballot-transition decision 3): five
+ * years after its earliest gift. The CDF publishes for five years after receipt (OFipo art. 17 al. 1), and a gift is
+ * received after it is given, so the site never keeps a donor longer than the CDF. YYYY-MM-DD.
+ */
+export function donationsLeaveOn(f: CampaignFinancing): string | null {
+  const earliest = f.items.flatMap((i) => i.donations.map((d) => d.given_on)).sort()[0];
+  if (!earliest) return null;
+  const year = Number(earliest.slice(0, 4)) + 5;
+  const monthDay = earliest.slice(4);
+  // A 29 February leaves on the 28th when the fifth year has none: earlier, never later, than the CDF.
+  const leap = (year % 4 === 0 && year % 100 !== 0) || year % 400 === 0;
+  return String(year) + (monthDay === "-02-29" && !leap ? "-02-28" : monthDay);
+}

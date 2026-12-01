@@ -8,14 +8,16 @@
  *
  * Console messages are in French: the maintainers read them in French.
  */
-import { readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { constants, copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
-import { dirname, join, relative, resolve } from "node:path";
+import { dirname, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import {
   DATA_FILES,
+  PAST_BALLOTS_DIR,
   type BallotFile,
+  type CampaignFinancingFile,
   type DonorRemovalsFile,
   PARLIAMENT_FUNCTIONS,
   type CantonalParliamentsFile,
@@ -45,6 +47,7 @@ import { runCampaignFinancing } from "./campaign-financing.ts";
 import { checkLobbywatch, runLobbywatch } from "./lobbywatch.ts";
 import { checkFinancing, financingSummary } from "./financing.ts";
 import { checkInterests, interestsSummary } from "./interests.ts";
+import { ballotState, checkPastBallots, maintainPastBallots, runArchiveBallot, type KeptFolder } from "./past-ballots.ts";
 import { readWorkbook } from "./xlsx.ts";
 import { checkFile, entryLabel, isPlainObject, Report } from "./schema.ts";
 
@@ -61,6 +64,8 @@ const HELP = `Outil local de la Boussole citoyenne.
   npm run media-register               écrit data/${DATA_FILES.media_register.file} (registre du commerce) et liste les différences avec data/${DATA_FILES.media_ownership.file}
   npm run campaign-financing           écrit data/${DATA_FILES.campaign_financing.file} (Contrôle fédéral des finances), retraits de data/${DATA_FILES.donor_removals.file} appliqués
   npm run lobbywatch                   écrit data/${DATA_FILES.lobbywatch.file} (id et nombre de liens Lobbywatch des membres de data/${DATA_FILES.parliament.file})
+  npm run archive-ballot               après le vote, copie data/${DATA_FILES.ballot.file} et data/${DATA_FILES.campaign_financing.file} dans data/${PAST_BALLOTS_DIR}/<date>/
+  npm run past-ballots                 met à jour data/${PAST_BALLOTS_DIR}/ sans réseau : retraits de data/${DATA_FILES.donor_removals.file} appliqués, dons de plus de cinq ans retirés
 
 Options communes : --data DOSSIER (par défaut data/).`;
 
@@ -88,6 +93,29 @@ function loadReferential(dataDir: string): LoadResult {
   }
   if (report.errors.length) return { data: null, errors: report.errors };
   return { data: raw as unknown as Referential, errors: [] };
+}
+
+/**
+ * The folders of data/ballots/ as tools/past-ballots.ts expects them: each file parsed, undefined when missing or
+ * unreadable (the module reports it). No folder yet gives an empty list.
+ */
+function readKeptFolders(dataDir: string): KeptFolder[] {
+  const root = join(dataDir, PAST_BALLOTS_DIR);
+  if (!existsSync(root)) return [];
+  const read = (path: string): unknown => {
+    try {
+      return JSON.parse(readFileSync(path, "utf8"));
+    } catch {
+      return undefined;
+    }
+  };
+  return readdirSync(root, { withFileTypes: true })
+    .filter((e) => e.isDirectory())
+    .map((e) => ({
+      name: e.name,
+      ballot: read(join(root, e.name, DATA_FILES.ballot.file)),
+      financing: read(join(root, e.name, DATA_FILES.campaign_financing.file)),
+    }));
 }
 
 /** Rules across entries and files, which types alone cannot express. */
@@ -179,8 +207,10 @@ function checkConsistency(d: Referential): string[] {
 }
 
 function cmdCheck(dataDir: string): number {
+  const today = new Date().toISOString().slice(0, 10);
   const { data, errors } = loadReferential(dataDir);
-  const all = data ? checkConsistency(data) : errors;
+  const past = data ? checkPastBallots(readKeptFolders(dataDir), data.ballot, data.donor_removals, today) : null;
+  const all = data ? [...checkConsistency(data), ...(past?.errors ?? [])] : errors;
   if (all.length) {
     console.error(all.join("\n"));
     console.error(`\n${all.length} erreur(s) dans ${dataDir}.` + (data ? "" : " Contrôles croisés non lancés : corrigez d'abord la forme des fichiers."));
@@ -196,9 +226,13 @@ function cmdCheck(dataDir: string): number {
       `présidences de parti (${d.parties.filter((p) => p.facts?.presidency).length}), ` +
       `médias (${mediaSummary(d.media_ownership)}), ` +
       `financement des campagnes ${financingSummary(d.campaign_financing)}, ` +
-      `Lobbywatch au ${d.lobbywatch.retrieved_on} : ${d.lobbywatch.members.length} membres.`,
+      `Lobbywatch au ${d.lobbywatch.retrieved_on} : ${d.lobbywatch.members.length} membres, ` +
+      `votations passées : ${past?.kept.length ?? 0}.`,
   );
-  const today = new Date().toISOString().slice(0, 10);
+  const state = past ? ballotState(d.ballot, past.kept, today) : "upcoming";
+  const day = d.ballot.date.split("-").reverse().join(".");
+  if (state === "to-archive") console.log(`\nAvis (ne bloque pas) : le scrutin du ${day} est passé : npm run archive-ballot, puis passer au suivant (README).`);
+  if (state === "archived") console.log(`\nAvis (ne bloque pas) : le scrutin du ${day} est archivé : passer au suivant (README).`);
   const unmatched = checkLobbywatch(d.lobbywatch, d.parliament).notices;
   if (unmatched.length) {
     console.log(`\nAvis (ne bloque pas) : Parlement et Lobbywatch ne correspondent pas, relancer « npm run lobbywatch » après « npm run parliament » :\n` + unmatched.join("\n"));
@@ -414,8 +448,12 @@ const ORDER: Verdict[] = ["broken", "elsewhere", "unreachable", "blocked", "redi
 
 async function cmdLinks(dataDir: string, all: boolean): Promise<number> {
   const found = new Map<string, Set<string>>();
-  for (const name of readdirSync(dataDir).filter((f) => f.endsWith(".json")).sort()) {
-    collectUrls(JSON.parse(readFileSync(join(dataDir, name), "utf8")), `data/${name}`, "", found);
+  // data/*.json and the kept past ballots, data/ballots/<date>/*.json.
+  const names = readdirSync(dataDir, { recursive: true, encoding: "utf8" }).filter(
+    (f) => f.endsWith(".json") && (!f.includes(sep) || f.startsWith(PAST_BALLOTS_DIR + sep)),
+  );
+  for (const name of names.sort()) {
+    collectUrls(JSON.parse(readFileSync(join(dataDir, name), "utf8")), `data/${name.split(sep).join("/")}`, "", found);
   }
   const urls = [...found.keys()].sort();
   console.log(`Test de ${urls.length} liens (anciennes adresses previous_urls exclues)...\n`);
@@ -750,6 +788,46 @@ async function cmdCampaignFinancing(dataDir: string): Promise<number> {
 }
 
 /* ====================================================================== */
+/* past-ballots                                                            */
+/* ====================================================================== */
+
+/**
+ * Reads each folder of data/ballots/, data/ballot.json and data/donor-removals.json; writes back each kept financing that
+ * tools/past-ballots.ts changes, keeping the rest of its file. No network. Exit 0, or 1 when a kept folder is invalid.
+ */
+function cmdPastBallots(dataDir: string): number {
+  const next = (JSON.parse(readFileSync(join(dataDir, DATA_FILES.ballot.file), "utf8")) as BallotFile).ballot;
+  const removals = (JSON.parse(readFileSync(join(dataDir, DATA_FILES.donor_removals.file), "utf8")) as DonorRemovalsFile).donor_removals;
+  const today = new Date().toISOString().slice(0, 10);
+  const folders = readKeptFolders(dataDir);
+  const { kept, errors } = checkPastBallots(folders, next, [], today);
+  for (const e of errors) console.error(e);
+  const { writes, log } = maintainPastBallots(kept, removals, today);
+  for (const w of writes) {
+    const file = folders.find((f) => f.name === w.date)?.financing as CampaignFinancingFile;
+    const path = join(dataDir, PAST_BALLOTS_DIR, w.date, DATA_FILES.campaign_financing.file);
+    writeFileSync(path, JSON.stringify({ ...file, campaign_financing: w.financing }, null, 2) + "\n");
+  }
+  for (const line of log) console.log(line);
+  if (!writes.length) console.log(`Votations passées : ${kept.length}, rien à changer.`);
+  return errors.length ? 1 : 0;
+}
+
+/** Copies the next ballot into data/ballots/<date>/ once its vote is past (tools/past-ballots.ts). */
+function cmdArchiveBallot(dataDir: string): number {
+  const next = (JSON.parse(readFileSync(join(dataDir, DATA_FILES.ballot.file), "utf8")) as BallotFile).ballot;
+  const today = new Date().toISOString().slice(0, 10);
+  const { kept } = checkPastBallots(readKeptFolders(dataDir), next, [], today);
+  return runArchiveBallot(next, kept, today, {
+    copy: (from, to) => {
+      mkdirSync(dirname(join(dataDir, to)), { recursive: true });
+      copyFileSync(join(dataDir, from), join(dataDir, to), constants.COPYFILE_EXCL);
+    },
+    log: (line) => console.log(line),
+  });
+}
+
+/* ====================================================================== */
 /* lobbywatch                                                              */
 /* ====================================================================== */
 
@@ -820,6 +898,10 @@ async function main(): Promise<number> {
       return cmdCampaignFinancing(resolve(ROOT, values.data));
     case "lobbywatch":
       return cmdLobbywatch(resolve(ROOT, values.data));
+    case "archive-ballot":
+      return cmdArchiveBallot(resolve(ROOT, values.data));
+    case "past-ballots":
+      return cmdPastBallots(resolve(ROOT, values.data));
     default:
       console.error(`Commande inconnue « ${command} ».\n\n${HELP}`);
       return 2;

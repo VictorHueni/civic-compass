@@ -847,12 +847,15 @@ export interface CampaignFinancing {
   disclaimer: string;
   retrieved_on: string;
   items: FinancedItem[];
+  /** On a kept past ballot only: the day its donations left the site, five years after its earliest gift (npm run past-ballots, US-32). */
+  donations_left_on?: string;
 }
 const CAMPAIGN_FINANCING_SCHEMA: Schema<CampaignFinancing> = {
   source_page: { kind: "url" },
   disclaimer: { kind: "string" },
   retrieved_on: { kind: "date" },
   items: { kind: "list", item: { kind: "object", schema: FINANCED_ITEM_SCHEMA } },
+  donations_left_on: { kind: "date", optional: true },
 };
 
 /* ---------- Files in data/ ---------- */
@@ -913,6 +916,12 @@ export interface DonorRemovalsFile {
 }
 
 const list =(schema: AnySchema) => ({ kind: "list", item: { kind: "object", schema } }) as const;
+
+/**
+ * The folder of data/ holding the kept past ballots (PRD-0001 US-32): one data/ballots/<date>/ per ballot, with its
+ * ballot.json and campaign-financing.json, under the schemas of DATA_FILES.ballot and DATA_FILES.campaign_financing.
+ */
+export const PAST_BALLOTS_DIR = "ballots";
 
 /** data/ file name, then the schema of its whole content. */
 export const DATA_FILES = {
