@@ -15,7 +15,7 @@ import type { CantonBallot } from "../types.ts";
 export type LevelKind = "federal" | "canton";
 /** Route segments: #<page>/<territory>, territory "ch" or a canton code in lower case. */
 const PAGES = ["ballot", "past-ballots", "parties", "tools", "state", "institutions", "media", "lobbies"] as const;
-type Page = (typeof PAGES)[number];
+export type Page = (typeof PAGES)[number];
 /** Id of the block of each page in index.html. */
 const PAGE_IDS: Record<Page, string> = { ballot: "page-ballot", "past-ballots": "page-past-ballots", parties: "page-parties", tools: "page-tools", state: "page-state", institutions: "page-institutions", media: "page-media", lobbies: "page-lobbies" };
 /** French routes used until 2026-11-16, still accepted so old links and bookmarks keep working. */
@@ -90,6 +90,10 @@ function parseHash(hash: string): Route {
     r.canton = s.toUpperCase();
   }
   return r;
+}
+/** Link to the federal view of a page, whatever territory the visitor last chose: #<page>/ch. */
+export function federalHref(p: Page): string {
+  return "#" + p + "/" + CH;
 }
 function scopeKey(): string {
   return level === "federal" ? CH : canton.toLowerCase();

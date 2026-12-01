@@ -3,6 +3,7 @@
  * HTML, as on the owner-approved mockup docs/product-specs/mockups/lobbies-page-v2.html. The figures and dates come
  * from the data through the model; this module only places them. Federal only: no territory to choose (app.ts).
  */
+import { federalHref } from "./app.ts";
 import { $, escapeHtml as esc } from "./dom.ts";
 import { lobbiesView, type BadgesView, type LobbiesView, type SectorsView } from "./lobbies-model.ts";
 import { TOOL_IDS } from "./links.ts";
@@ -63,7 +64,7 @@ function pageHtml(v: LobbiesView): string {
     '<p class="lede">' + esc(v.intro) + "</p>" +
     '<div class="lobby-counts">' + count(v.declared) + count(v.recorded) + "</div>" +
     sectorsHtml(v.sectors) +
-    '<a class="fact-sheet__link lobby-members" href="#institutions"><span>Les liens de chaque élu<small>Qui gouverne et qui siège : touchez un parti, puis un nom</small></span>' +
+    '<a class="fact-sheet__link lobby-members" href="' + federalHref("institutions") + '"><span>Les liens de chaque élu<small>Qui gouverne et qui siège : touchez un parti, puis un nom</small></span>' +
     '<span aria-hidden="true">→</span></a>' +
     badgesHtml(v.badges)
   );
