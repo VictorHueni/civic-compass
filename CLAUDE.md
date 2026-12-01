@@ -13,3 +13,17 @@ Lire HANDOFF.md en premier : décisions, structure, limites des données et proc
 - Scrutins passés gardés (`data/ballots/<date>/`) : ne jamais les modifier à la main (`npm run archive-ballot` les copie, `npm run past-ballots` seul les met à jour) ; procédure dans la section « Passer au scrutin suivant » du README.
 - Financement des campagnes : un donateur retiré (`data/donor-removals.json`, empreinte seulement) ne revient jamais, ni comme personne ni comme société ; procédure dans la section « Financement des campagnes : corrections et retraits » du README.
 - Node 26 exécute les `.ts` sans compilation : n'utiliser que de la syntaxe TypeScript effaçable (pas d'enum, de namespace ni de propriétés de paramètre).
+
+## Agent skills
+
+### Issue tracker
+
+GitHub Issues on VictorHueni/civic-compass, through the `gh` CLI. See `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+The five default roles, each label named after its role. See `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+Single-context; decisions live in PRD-0001 §8 and the research notes until a glossary or ADR exists. See `docs/agents/domain.md`.
