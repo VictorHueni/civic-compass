@@ -3,9 +3,7 @@
  * function, and seats grouped by the site's parties. Pure functions, without DOM or data import,
  * shared by the site and by `npm run check` (tools/cli.ts).
  */
-import { PARLIAMENT_FUNCTIONS, type Parliament, type ParliamentPerson } from "../types.ts";
-
-export type Council = "CN" | "CE";
+import { PARLIAMENT_FUNCTIONS, type Council, type Parliament, type ParliamentPerson } from "../types.ts";
 
 const FEDERAL_COUNCIL_FUNCTIONS: readonly string[] = [
   PARLIAMENT_FUNCTIONS.president,

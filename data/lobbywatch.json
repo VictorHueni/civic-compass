@@ -1,12 +1,12 @@
 {
-  "_readme": "Généré par « npm run lobbywatch » depuis l'export JSON hebdomadaire de Lobbywatch.ch : ne pas modifier à la main, relancer la commande. Pour chaque membre des conseils de data/parliament-current.json : son id chez Lobbywatch et le nombre de ses liens actuels selon Lobbywatch (déclarés au Parlement ou non), rapprochés par parlament_biografie_id (l'id de la personne dans l'API du Parlement). Aucun nom ni lien n'est repris. Données de Lobbywatch.ch sous licence CC BY-SA 4.0, à créditer à côté du nombre affiché.",
+  "_readme": "Généré par « npm run lobbywatch » depuis l'export JSON hebdomadaire de Lobbywatch.ch : ne pas modifier à la main, relancer la commande. Pour chaque membre des conseils de data/parliament-current.json : son id chez Lobbywatch et le nombre de ses liens actuels selon Lobbywatch (déclarés au Parlement ou non), rapprochés par parlament_biografie_id (l'id de la personne dans l'API du Parlement). Pour les mêmes liens actuels (sans fin, ou finissant aujourd'hui ou plus tard), les 14 secteurs de Lobbywatch (id et nom français) avec leurs liens et leurs liens rémunérés : le secteur d'un lien est celui du groupe d'intérêts principal de son organisation ; un lien est rémunéré si sa rémunération de la dernière année connue est supérieure à zéro. summary donne les liens sans secteur, ceux dont la rémunération est connue (au moins une année) et tous les liens actuels. Aucun nom de personne ou d'organisation ni lien n'est repris. Données de Lobbywatch.ch sous licence CC BY-SA 4.0, à créditer à côté des nombres affichés.",
   "lobbywatch": {
     "source_page": "https://lobbywatch.ch/datenexport/",
     "request": "https://cms.lobbywatch.ch/sites/lobbywatch.ch/files/exports/lobbywatch_export_flat.json.zip",
     "attribution": "Lobbywatch.ch",
     "license": "Creative Commons Attribution - Partage dans les mêmes conditions 4.0 International (CC BY-SA 4.0)",
     "license_url": "https://creativecommons.org/licenses/by-sa/4.0/deed.fr",
-    "retrieved_on": "2026-11-29",
+    "retrieved_on": "2026-12-01",
     "members": [
       {
         "parliament_id": 491,
@@ -476,7 +476,7 @@
       {
         "parliament_id": 4222,
         "lobbywatch_id": 333,
-        "ties": 58
+        "ties": 59
       },
       {
         "parliament_id": 4223,
@@ -1238,6 +1238,97 @@
         "lobbywatch_id": 516,
         "ties": 14
       }
-    ]
+    ],
+    "sectors": [
+      {
+        "id": 1,
+        "name": "Santé",
+        "ties": 496,
+        "paid": 89
+      },
+      {
+        "id": 2,
+        "name": "Sécurité sociale",
+        "ties": 659,
+        "paid": 67
+      },
+      {
+        "id": 3,
+        "name": "Énergie",
+        "ties": 137,
+        "paid": 50
+      },
+      {
+        "id": 4,
+        "name": "Environnement",
+        "ties": 387,
+        "paid": 20
+      },
+      {
+        "id": 5,
+        "name": "Transport",
+        "ties": 415,
+        "paid": 103
+      },
+      {
+        "id": 7,
+        "name": "Formation",
+        "ties": 313,
+        "paid": 55
+      },
+      {
+        "id": 8,
+        "name": "Culture",
+        "ties": 524,
+        "paid": 22
+      },
+      {
+        "id": 9,
+        "name": "Économie",
+        "ties": 1844,
+        "paid": 461
+      },
+      {
+        "id": 13,
+        "name": "Politique étrangère / Commerce extérieur",
+        "ties": 1094,
+        "paid": 7
+      },
+      {
+        "id": 14,
+        "name": "Politique intérieure / Economie publique",
+        "ties": 912,
+        "paid": 118
+      },
+      {
+        "id": 15,
+        "name": "Agriculture",
+        "ties": 407,
+        "paid": 84
+      },
+      {
+        "id": 16,
+        "name": "Sécurité",
+        "ties": 124,
+        "paid": 8
+      },
+      {
+        "id": 17,
+        "name": "Sport",
+        "ties": 371,
+        "paid": 15
+      },
+      {
+        "id": 18,
+        "name": "Communication",
+        "ties": 100,
+        "paid": 20
+      }
+    ],
+    "summary": {
+      "current_ties": 7798,
+      "without_sector": 15,
+      "pay_known": 3582
+    }
   }
 }

@@ -35,6 +35,8 @@ const lobbywatch = (members: Lobbywatch["members"]): Lobbywatch => ({
   license_url: "https://creativecommons.org/licenses/by-sa/4.0/deed.fr",
   retrieved_on: "2026-11-29",
   members,
+  sectors: [],
+  summary: { current_ties: 0, without_sector: 0, pay_known: 0 },
 });
 /** The four ties of the mockup's member, as the API returned them on 2026-11-29, in the API's order. */
 const AMAUDRUZ = person(4090, [

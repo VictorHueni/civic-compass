@@ -11,6 +11,7 @@
  * Pure functions, without DOM or data import, shared by the site and the tests.
  */
 import type { Interest, Lobbywatch, ParliamentPerson } from "../types.ts";
+import { plural } from "./text.ts";
 
 /** The API's body name when the member did not say which body the function is held in. */
 const NO_BODY = "Aucune indication";
@@ -35,9 +36,6 @@ export interface LobbywatchPart {
 export type InterestsView =
   | { state: "declared"; summary: string; count: number; paid: number; lines: InterestLine[]; lobbywatch: LobbywatchPart | null }
   | { state: "none"; summary: string; lobbywatch: LobbywatchPart | null };
-
-/** French agreement: 0 and 1 take the singular. */
-const plural = (n: number, one: string, many: string) => (n >= 2 ? many : one);
 
 function line(i: Interest): InterestLine {
   return {

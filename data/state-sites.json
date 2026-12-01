@@ -79,6 +79,28 @@
       "previous_urls": []
     },
     {
+      "id": "registre-accredites-cn",
+      "territory": "CH",
+      "name": "Registre des accrédités, Conseil national",
+      "description": "Les personnes à qui chaque membre du Conseil national donne un badge d'accès permanent au Palais fédéral (PDF du Parlement).",
+      "url": "https://www.parlament.ch/centers/documents/de/zutrittsberechtigte-nr.pdf",
+      "status": "verified",
+      "checked_on": "2026-12-01",
+      "evidence": "HTTP 200, application/pdf, Last-Modified 02.11.2026 (en-têtes du vérificateur de liens) ; en-tête du PDF « Stand / état / stato: 02.11.2026 » relevé par Research-0004 §Q2 ; pas de version /fr/ (404)",
+      "previous_urls": []
+    },
+    {
+      "id": "registre-accredites-ce",
+      "territory": "CH",
+      "name": "Registre des accrédités, Conseil des États",
+      "description": "Les personnes à qui chaque membre du Conseil des États donne un badge d'accès permanent au Palais fédéral (PDF du Parlement).",
+      "url": "https://www.parlament.ch/centers/documents/de/zutrittsberechtigte-sr.pdf",
+      "status": "verified",
+      "checked_on": "2026-12-01",
+      "evidence": "HTTP 200, application/pdf, Last-Modified 02.11.2026 (en-têtes du vérificateur de liens) ; en-tête du PDF « Stand / état / stato: 02.11.2026 » relevé par Research-0004 §Q2 ; pas de version /fr/ (404)",
+      "previous_urls": []
+    },
+    {
       "id": "republique-et-canton-de-geneve-ge",
       "territory": "GE",
       "name": "République et canton de Genève",

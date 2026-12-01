@@ -139,7 +139,6 @@ footer.site-footer p{margin:0 0 8px;max-width:75ch}
 .menu a[aria-current="page"] b{color:var(--cc-accent)}
 .scope-bar{position:sticky;top:0;z-index:20;background:#fff;border-bottom:1px solid var(--cc-border);padding:8px 0}
 .scope-bar[hidden]{display:none}
-.menu a.menu__soon{opacity:.55;cursor:default}
 .scope-btn{width:100%;min-height:48px;display:flex;align-items:center;gap:8px;padding:0 14px;border:1px solid var(--color-secondary-300,#b6bec5);border-radius:6px;background:var(--cc-surface);font:inherit;color:var(--cc-text);cursor:pointer}
 .scope-btn__l{font-size:.78rem;color:var(--cc-muted);text-transform:uppercase;letter-spacing:.04em}
 .scope-btn__v{flex:1;text-align:left;font-family:Font-Bold,Hind,Fallback-font,sans-serif}
@@ -181,6 +180,36 @@ footer.site-footer p{margin:0 0 8px;max-width:75ch}
 .sources{margin:0 0 16px;font-size:.9rem}.sources summary{cursor:pointer;min-height:44px;display:flex;align-items:center}.sources ul{margin:0;padding-left:20px}.sources li{margin-bottom:6px}
 /* « Votations passées », artboard C (Plan-0001-ballot-transition increment 11). */
 #past-ballots{margin-top:40px;margin-bottom:64px}
+/* Lobbies (PRD-0001 US-33): the two top counts side by side, each with its own source line. */
+#lobbies{margin-top:40px;margin-bottom:64px}
+.lobby-counts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0 0 24px}
+.lobby-count{display:flex;flex-direction:column;gap:2px;min-width:0;padding:12px;border:1px solid var(--cc-border);border-radius:6px;overflow-wrap:anywhere}
+.lobby-count__figure{font-family:Font-Bold,Hind,Fallback-font,sans-serif;font-size:1.5rem;line-height:1.2;font-variant-numeric:tabular-nums}
+.lobby-count__label{font-size:.85rem}
+.lobby-count__source{font-size:.72rem;color:var(--cc-muted)}
+.lobby-members{max-width:60ch}
+/* « Les liens par secteur, selon Lobbywatch » (#83): one link per sector, its figures and a bar against the largest. */
+.lobby-sectors{display:flex;flex-direction:column;gap:4px;max-width:60ch;margin:0 0 24px}
+.lobby-sectors__lede{margin:0 0 6px;font-size:.95rem}
+.lobby-sectors__title{margin:0 0 4px;font-size:1.2rem}
+.lobby-sectors__head{display:flex;justify-content:space-between;gap:8px;margin:6px 0 0;font-size:.8rem;color:var(--cc-muted)}
+.lobby-sectors__list{list-style:none;margin:0;padding:0}
+.lobby-sector{display:flex;flex-direction:column;justify-content:center;gap:4px;min-height:44px;padding:6px 0;border-bottom:1px solid var(--cc-border);text-decoration:none;color:var(--cc-text)}
+.lobby-sector__line{display:flex;justify-content:space-between;gap:8px;font-size:.92rem;overflow-wrap:anywhere}
+.lobby-sector__line b{flex:none;font-variant-numeric:tabular-nums}
+.lobby-sector:hover .lobby-sector__line>span,.lobby-sector:focus-visible .lobby-sector__line>span{color:var(--cc-accent);text-decoration:underline}
+.lobby-sector__track{display:block;height:8px;background:var(--cc-surface);border-radius:4px;overflow:hidden}
+.lobby-sector__bar{display:block;height:8px;background:var(--cc-text);border-radius:4px}
+.lobby-sectors__note{margin:6px 0 0;font-size:.8rem;color:var(--cc-muted)}
+/* « Qui entre au Palais fédéral ? » (#84): the badge counts per council, never a name. */
+.lobby-badges{display:flex;flex-direction:column;gap:8px;max-width:60ch;margin:24px 0 0;padding:14px;background:var(--cc-surface);border-radius:6px}
+.lobby-badges p{margin:0;font-size:.92rem}
+.lobby-badges__title{margin:0;font-size:1.2rem}
+.lobby-badges__counts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.lobby-badge{display:flex;flex-direction:column;gap:2px;min-width:0;padding:10px;background:#fff;border-radius:4px;overflow-wrap:anywhere}
+.lobby-badge__figure{font-family:Font-Bold,Hind,Fallback-font,sans-serif;font-size:1.4rem;line-height:1.2;font-variant-numeric:tabular-nums}
+.lobby-badge__label{font-size:.8rem}
+.lobby-badges p.lobby-badges__note{font-size:.8rem;color:var(--cc-muted)}
 .past-ballot{margin:0 0 40px}
 .past-ballot__title{margin:0 0 4px;font-size:1.3rem}
 .past-ballot__sub{margin:0 0 12px;color:var(--cc-muted);font-size:.95rem}

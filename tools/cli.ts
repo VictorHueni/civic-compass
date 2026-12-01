@@ -45,6 +45,7 @@ import { checkMedia, fingerprint, mediaSummary, staleMedia } from "./media.ts";
 import { runMediaRegister } from "./media-register.ts";
 import { runCampaignFinancing } from "./campaign-financing.ts";
 import { checkLobbywatch, runLobbywatch } from "./lobbywatch.ts";
+import { checkAccessBadges } from "./access-badges.ts";
 import { checkFinancing, financingSummary } from "./financing.ts";
 import { checkInterests, interestsSummary } from "./interests.ts";
 import { ballotState, checkPastBallots, maintainPastBallots, runArchiveBallot, type KeptFolder } from "./past-ballots.ts";
@@ -63,7 +64,7 @@ const HELP = `Outil local de la Boussole citoyenne.
   node tools/cli.ts media-fingerprint  lit un nom sur l'entrée standard et affiche son empreinte, pour un retrait (US-24)
   npm run media-register               écrit data/${DATA_FILES.media_register.file} (registre du commerce) et liste les différences avec data/${DATA_FILES.media_ownership.file}
   npm run campaign-financing           écrit data/${DATA_FILES.campaign_financing.file} (Contrôle fédéral des finances), retraits de data/${DATA_FILES.donor_removals.file} appliqués
-  npm run lobbywatch                   écrit data/${DATA_FILES.lobbywatch.file} (id et nombre de liens Lobbywatch des membres de data/${DATA_FILES.parliament.file})
+  npm run lobbywatch                   écrit data/${DATA_FILES.lobbywatch.file} (id et nombre de liens Lobbywatch des membres de data/${DATA_FILES.parliament.file}, liens par secteur)
   npm run archive-ballot               après le vote, copie data/${DATA_FILES.ballot.file} et data/${DATA_FILES.campaign_financing.file} dans data/${PAST_BALLOTS_DIR}/<date>/
   npm run past-ballots                 met à jour data/${PAST_BALLOTS_DIR}/ sans réseau : retraits de data/${DATA_FILES.donor_removals.file} appliqués, dons de plus de cinq ans retirés
 
@@ -189,6 +190,7 @@ function checkConsistency(d: Referential): string[] {
   for (const e of checkMedia(d.media_ownership, d.territories)) report.add([`data/${DATA_FILES.media_ownership.file}`], e);
   for (const e of checkFinancing(d.campaign_financing, d.ballot, d.donor_removals)) report.add([`data/${DATA_FILES.campaign_financing.file}`], e);
   for (const e of checkLobbywatch(d.lobbywatch, d.parliament).errors) report.add([`data/${DATA_FILES.lobbywatch.file}`], e);
+  for (const e of checkAccessBadges(d.access_badges, d.state_sites)) report.add([`data/${DATA_FILES.access_badges.file}`], e);
 
   // Entries the site links to by id (src/site/links.ts).
   // The site shows only verified links, so an entry it links to directly must be verified.

@@ -8,9 +8,9 @@
  *
  * Pure functions, without DOM or data import, shared by the site and the tests.
  */
-import type { CantonalGovernment, CantonalParliamentRow, CantonalParliaments, Parliament, ParliamentPerson } from "../types.ts";
+import type { CantonalGovernment, CantonalParliamentRow, CantonalParliaments, Council, Parliament, ParliamentPerson } from "../types.ts";
 import { cantonSeats, plainLabel, seatCount, siteAbbr } from "./cantonal-parliaments.ts";
-import { membersOf, partyLabel, type Council } from "./parliament.ts";
+import { membersOf, partyLabel } from "./parliament.ts";
 
 /** What the card lines need to know of a party of the canton. */
 export interface CantonParty {

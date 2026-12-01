@@ -1,0 +1,19 @@
+{
+  "_readme": "Tenu à la main : par conseil, le nombre de « représentants de milieux intéressés » qui ont un badge d'accès permanent d'un membre, compté dans le registre des accrédités du conseil (register, id de data/state-sites.json), avec la date du registre (register_on, « Stand / état / stato ») et la preuve du décompte. Jamais de nom. Recompter : section « Lobbies : recompter les badges » du README. Après modification : npm run check.",
+  "access_badges": [
+    {
+      "council": "CN",
+      "count": 195,
+      "register_on": "2026-11-02",
+      "evidence": "Research-0004 §Q2 (docs/architecture/research/0004-lobby-and-influence-sources.md) : 195 « Représentant/e de milieux intéressés » comptés à la main dans le registre du Conseil national, état au 02.11.2026",
+      "register": "registre-accredites-cn"
+    },
+    {
+      "council": "CE",
+      "count": 43,
+      "register_on": "2026-11-02",
+      "evidence": "Research-0004 §Q2 (docs/architecture/research/0004-lobby-and-influence-sources.md) : 43 « Représentant/e de milieux intéressés » comptés à la main dans le registre du Conseil des États, état au 02.11.2026",
+      "register": "registre-accredites-ce"
+    }
+  ]
+}
