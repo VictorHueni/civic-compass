@@ -5,14 +5,14 @@
       "council": "CN",
       "count": 195,
       "register_on": "2026-11-02",
-      "evidence": "Research-0004 §Q2 (docs/architecture/research/0004-lobby-and-influence-sources.md) : 195 « Représentant/e de milieux intéressés » comptés à la main dans le registre du Conseil national, état au 02.11.2026",
+      "evidence": "Recompté le 01.12.2026 dans le PDF du registre du Conseil national, état au 02.11.2026, par extraction du texte (pypdf) : 147 « Interessenvertreter/in » et 48 « Représentant/e de milieux intéressés », soit 195 ; égal au décompte à la main de Research-0004 §Q2",
       "register": "registre-accredites-cn"
     },
     {
       "council": "CE",
       "count": 43,
       "register_on": "2026-11-02",
-      "evidence": "Research-0004 §Q2 (docs/architecture/research/0004-lobby-and-influence-sources.md) : 43 « Représentant/e de milieux intéressés » comptés à la main dans le registre du Conseil des États, état au 02.11.2026",
+      "evidence": "Recompté le 01.12.2026 dans le PDF du registre du Conseil des États, état au 02.11.2026, par extraction du texte (pypdf) : 34 « Interessenvertreter/in » et 9 « Représentant/e de milieux intéressés », soit 43 ; égal au décompte à la main de Research-0004 §Q2",
       "register": "registre-accredites-ce"
     }
   ]
