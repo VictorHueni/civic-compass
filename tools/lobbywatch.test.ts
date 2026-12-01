@@ -283,6 +283,13 @@ test("more ties with a known pay than current ties fails", () => {
   ]);
 });
 
+test("current ties not equal to the sum of the members' counts fails and names npm run lobbywatch", () => {
+  const members = [MEMBERS[0]!, { ...MEMBERS[1]!, ties: 1 }];
+  assert.deepEqual(checkLobbywatch(lobbywatch(members, CONSISTENT_SECTORS, CONSISTENT_SUMMARY), PARLIAMENT).errors, [
+    "liens actuels (5) différents de la somme des liens des membres (4) : relancer npm run lobbywatch",
+  ]);
+});
+
 test("checkLobbywatch passes on the committed files", () => {
   const read = (f: string) => JSON.parse(readFileSync(new URL("../data/" + f, import.meta.url), "utf8"));
   const result = checkLobbywatch((read(DATA_FILES.lobbywatch.file) as LobbywatchFile).lobbywatch, (read(DATA_FILES.parliament.file) as ParliamentFile).parliament);
@@ -295,7 +302,7 @@ test("a duplicated id or a negative count fails", () => {
       { parliament_id: 4001, lobbywatch_id: 11, ties: 3 },
       { parliament_id: 4001, lobbywatch_id: 12, ties: 1 },
       { parliament_id: 4002, lobbywatch_id: 12, ties: -1 },
-    ]),
+    ], [], { current_ties: 3, without_sector: 3, pay_known: 0 }),
     PARLIAMENT,
   );
   assert.deepEqual(errors, [
@@ -306,7 +313,7 @@ test("a duplicated id or a negative count fails", () => {
 });
 
 test("a member without a row, or a row without a current member, is a notice and never an error", () => {
-  const result = checkLobbywatch(lobbywatch([{ parliament_id: 4001, lobbywatch_id: 11, ties: 3 }, { parliament_id: 9999, lobbywatch_id: 13, ties: 1 }]), PARLIAMENT);
+  const result = checkLobbywatch(lobbywatch([{ parliament_id: 4001, lobbywatch_id: 11, ties: 3 }, { parliament_id: 9999, lobbywatch_id: 13, ties: 1 }], [], { current_ties: 4, without_sector: 4, pay_known: 0 }), PARLIAMENT);
   assert.deepEqual(result.errors, []);
   assert.deepEqual(result.notices, [
     "Luca Beispiel (4002) : pas de ligne dans data/lobbywatch.json",

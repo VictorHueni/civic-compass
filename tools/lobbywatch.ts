@@ -199,7 +199,7 @@ export async function runLobbywatch(parliament: Parliament, dataDir: string, dep
 /**
  * Rules of `npm run check` on data/lobbywatch.json. Errors: a duplicated id, a negative count, a sector twice, the
  * sectors' ties plus the ties without a sector differing from the current ties, more paid ties than ties in a sector,
- * more ties with a known pay than current ties. Notices, which never fail
+ * more ties with a known pay than current ties, current ties differing from the sum of the members' counts. Notices, which never fail
  * the check because `npm run parliament` and `npm run lobbywatch` run at different times: a member of the councils
  * without a row, a row whose member is no longer in the councils.
  */
@@ -226,6 +226,8 @@ export function checkLobbywatch(lobbywatch: Lobbywatch, parliament: Parliament):
     errors.push(`liens des secteurs (${inSectors}) plus liens sans secteur (${without_sector}) : ${inSectors + without_sector}, différent des ${current_ties} liens actuels`);
   }
   if (lobbywatch.summary.pay_known > current_ties) errors.push(`rémunération connue pour ${lobbywatch.summary.pay_known} liens, plus que les ${current_ties} liens actuels`);
+  const ofMembers = lobbywatch.members.reduce((n, m) => n + m.ties, 0);
+  if (ofMembers !== current_ties) errors.push(`liens actuels (${current_ties}) différents de la somme des liens des membres (${ofMembers}) : relancer npm run lobbywatch`);
   const councils = parliament.persons.filter((p) => p.council).sort((a, b) => a.id - b.id);
   const memberIds = new Set(councils.map((p) => p.id));
   const file = `data/${DATA_FILES.lobbywatch.file}`;
