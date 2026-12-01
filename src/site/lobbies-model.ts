@@ -13,7 +13,7 @@
 import { COUNCILS, type AccessBadgeCount, type Council, type Lobbywatch, type Parliament } from "../types.ts";
 import { amount } from "./financing-model.ts";
 import { membersOf } from "./parliament.ts";
-import { swissDate } from "./text.ts";
+import { plural, swissDate } from "./text.ts";
 
 /** The data the page is drawn from. */
 export interface LobbiesData {
@@ -127,9 +127,6 @@ function badgesView(badges: AccessBadgeCount[]): BadgesView {
     },
   };
 }
-
-/** French agreement: 0 and 1 take the singular. */
-const plural = (n: number, one: string, many: string) => (n >= 2 ? many : one);
 
 function sectorsView(lobbywatch: Lobbywatch): SectorsView {
   const largest = Math.max(0, ...lobbywatch.sectors.map((s) => s.ties));

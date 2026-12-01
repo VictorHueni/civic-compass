@@ -10,3 +10,8 @@ export function swissDate(iso: string): string {
   const [y, m, d] = iso.split("-");
   return d + "." + m + "." + y;
 }
+
+/** French agreement: 0 and 1 take the singular. */
+export function plural(n: number, one: string, many: string): string {
+  return n >= 2 ? many : one;
+}
