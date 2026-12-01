@@ -46,7 +46,7 @@ class Unexpected extends Error {}
  * The JSON list in entry `name` of the export, each row with the integer fields `ints`, the fields `nullableInts`
  * (an integer or null), the text fields `strings`, and anything else.
  */
-function rows(files: Map<string, Buffer>, name: string, ints: string[], nullableInts: string[] = [], strings: string[] = []): Record<string, unknown>[] {
+function rows(files: Map<string, Buffer>, name: string, ints: string[], { nullableInts = [], strings = [] }: { nullableInts?: string[]; strings?: string[] } = {}): Record<string, unknown>[] {
   const buf = files.get(name);
   if (!buf) throw new Unexpected(`fichier ${name} absent de l'export`);
   let list: unknown;
@@ -102,11 +102,11 @@ export async function runLobbywatch(parliament: Parliament, dataDir: string, dep
       throw new Unexpected(`archive illisible (${(e as Error).message})`);
     }
     mps = rows(files, "flat_parlamentarier.json", ["id", "parlament_biografie_id"]);
-    ties = rows(files, "flat_interessenbindung.json", ["id", "parlamentarier_id"], ["organisation_id"]);
+    ties = rows(files, "flat_interessenbindung.json", ["id", "parlamentarier_id"], { nullableInts: ["organisation_id"] });
     years = rows(files, "flat_interessenbindung_jahr.json", ["interessenbindung_id", "jahr", "verguetung"]);
-    sectorRows = rows(files, "flat_branche.json", ["id"], [], ["name_fr"]);
-    groups = rows(files, "flat_interessengruppe.json", ["id"], ["branche_id"]);
-    organisations = rows(files, "flat_organisation.json", ["id"], ["interessengruppe_id"]);
+    sectorRows = rows(files, "flat_branche.json", ["id"], { strings: ["name_fr"] });
+    groups = rows(files, "flat_interessengruppe.json", ["id"], { nullableInts: ["branche_id"] });
+    organisations = rows(files, "flat_organisation.json", ["id"], { nullableInts: ["interessengruppe_id"] });
   } catch (e) {
     if (!(e instanceof Unexpected)) throw e;
     deps.log(`Échec : réponse inattendue de Lobbywatch : ${e.message}. Rien écrit.`);

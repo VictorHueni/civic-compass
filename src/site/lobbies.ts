@@ -10,7 +10,7 @@ import { TOOL_IDS } from "./links.ts";
 import { accessBadges, lobbywatch, parliament, stateSiteUrl, toolUrl } from "./referential.ts";
 
 /** One count of the top row: the figure, what it counts, and its own source line. */
-function count(c: { figure: string; label: string; source: string }): string {
+function countHtml(c: { figure: string; label: string; source: string }): string {
   return (
     '<div class="lobby-count"><span class="lobby-count__figure">' + esc(c.figure) + '</span><span class="lobby-count__label">' + esc(c.label) +
     '</span><span class="lobby-count__source">' + esc(c.source) + "</span></div>"
@@ -62,7 +62,7 @@ function pageHtml(v: LobbiesView): string {
   return (
     '<p class="kicker">Transparence › Lobbies</p><h1 id="t-lobbies" class="h-page">Lobbies au Parlement fédéral</h1>' +
     '<p class="lede">' + esc(v.intro) + "</p>" +
-    '<div class="lobby-counts">' + count(v.declared) + count(v.recorded) + "</div>" +
+    '<div class="lobby-counts">' + countHtml(v.declared) + countHtml(v.recorded) + "</div>" +
     sectorsHtml(v.sectors) +
     '<a class="fact-sheet__link lobby-members" href="' + federalHref("institutions") + '"><span>Les liens de chaque élu<small>Qui gouverne et qui siège : touchez un parti, puis un nom</small></span>' +
     '<span aria-hidden="true">→</span></a>' +
