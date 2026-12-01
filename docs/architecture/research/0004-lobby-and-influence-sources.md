@@ -5,20 +5,20 @@ description: Which sources can tell a voter in French-speaking Switzerland, with
 resource: https://github.com/VictorHueni/civic-compass
 tags: [civic-compass, transparency, lobbies, lobbywatch, interest-ties, access-badges, political-financing, cdf]
 timestamp: 2026-11-18T22:00:00Z
-status: draft
+status: active
 owner: Victor Hueni
 last_reviewed: 2026-12-01
 review_interval: 90d
 ---
 
-<!-- doc-version: 1.2 | created: 2026-11-18 | last-verified: 2026-12-01 -->
+<!-- doc-version: 1.3 | created: 2026-11-18 | last-verified: 2026-12-01 -->
 
 # Research-0004: Sources for lobbies, interest ties and political financing
 
-**Status:** Draft
+**Status:** Active
 **Date:** 2026-11-18
 **Author:** Victor Hueni (desk research by Claude)
-**Last verified:** 2026-11-29
+**Last verified:** 2026-12-01
 **Feeds ADRs:** none yet. Feeds phase 2 of the Transparence area (PRD-0001 §2, "Lobbies (phase 2 of the transparency area). Links to Lobbywatch come in later stories of this PRD, after Research-0004."), and the stories that will specify it in PRD-0001 (owner ruling 4 of [Research-0003](0003-media-ownership-and-leaning-sources.md)). A future ADR "Sources of lobby and financing facts" would cite §Findings summary.
 **Superseded by:** -
 
@@ -109,7 +109,7 @@ The project prefers the body that holds the official record (★★★★★) to
 
 **Yes, and in structured form.** The law requires each federal parliamentarian to declare their ties and whether each is paid or unpaid (since 2.12.2019), and each member's two badge holders with their function. The Parliament publishes both registers as PDF per council (state of 2.11.2026) and the interests as structured data: the public OData service (`PersonInterest`, 2,015 French rows, with a `Paid` flag, no key) and the new API (`interests` with `isPaid`, key needed). The open-data terms allow reuse with the source named, unchanged content and the download date. The old OData service closes at the latest in 2028, so a lasting import should use the new API, which the site already calls. Completed 2026-11-19: the new API returns every member's ties with `isPaid` (1,979 on that day), but no date at which the register was updated, so the site can show only its own retrieval date (PRD-0001 US-29, amended).
 
-**There is no lobbyist register.** The badge register lists only the people members invite (the research pass counted 195 "représentants de milieux intéressés" in the National Council and 43 in the Council of States from the 2.11.2026 PDFs: our own count, ★★★★). Parliament has refused every lobbying-transparency bill since 15.438 (rejected 2020; 23.425 refused 9.9.2024). The official register states no amounts; only Lobbywatch tries to.
+**There is no lobbyist register.** The badge register lists only the people members invite (the research pass counted 195 "représentants de milieux intéressés" in the National Council and 43 in the Council of States from the 2.11.2026 PDFs: our own count, ★★★★; recounted on 2026-12-01 by extracting the PDFs' text, same register, same counts: a guest is labelled in the member's language, 147 « Interessenvertreter/in » plus 48 « Représentant/e de milieux intéressés » in the National Council, 34 plus 9 in the Council of States). Parliament has refused every lobbying-transparency bill since 15.438 (rejected 2020; 23.425 refused 9.9.2024). The official register states no amounts; only Lobbywatch tries to.
 
 ### Implication for ADRs
 
@@ -279,7 +279,7 @@ Decision 3 (reuse of Lobbywatch's sectors on the Lobbies page) remained open unt
    - **The Lobbywatch credit as ruling 6 set it:** source, export date, CC BY-SA 4.0 with its link, and that the sectors and figures of that section fall under the same licence.
    - **A link « Les liens de chaque élu »** to « Qui gouverne et qui siège », where each member's declared ties are shown (PRD-0001 US-29).
    - **The access badges unchanged:** 195 representatives of interested circles at the Conseil national and 43 at the Conseil des États, counted by us in the register of 2.11.2026, without names (Q2).
-   Unchecked at the time of the ruling: the sector pages linked from the mockup (`daten.lobbywatch.ch/fr/branche/<id>`), carried over from the original mockup.
+   Unchecked at the time of the ruling: the sector pages linked from the mockup (`daten.lobbywatch.ch/fr/branche/<id>`), carried over from the original mockup. Checked on 2026-12-01: the 14 sector pages answer 200, each titled with its sector (Économie for id 9); the page links them through the `lobbywatch-sectors` entry of `data/tools.json`.
 
 ### Open items (to file once the ledger exists)
 
@@ -351,3 +351,4 @@ _(empty until Mode 4 Freeze)_
 | 2026-11-29 | Victor Hueni (Claude) | Fill | Owner ruling 7 recorded: past ballots keep their financing, donors included, for five years after the vote (amends ruling 5); PRD-0001 US-32 written, US-27's fourth criterion amended. |
 | 2026-12-01 | Victor Hueni (Claude) | Fill | Owner ruling 8 recorded: the Lobbies page mockup of 29.11.2026 (two counts, sectors recounted, « dont rémunérés » kept with its note), approved that day in chat and written here from the session transcript; the mockup copied into the repository, as the online canvas was deleted. |
 | 2026-12-01 | Victor Hueni (Claude) | Fill | Ruling 7 amended with OFipo art. 17 al. 1's wording (five years from receipt, re-read on Fedlex) and Plan-0001-ballot-transition decision 3 (donations leave at the earliest `given_on` plus five years, budgets stay); US-32 built and closed in PRD-0001. |
+| 2026-12-01 | Victor Hueni (Claude) | Fill | Lobbies page built and closed in PRD-0001 (US-33, US-34; PR #86), citing rulings 6 and 8: status Draft to Active. Ruling 8's unchecked point closed (the sector pages answer 200 on 2026-12-01); §Q2's badge counts recounted on the register of 2.11.2026 by text extraction, unchanged (195 and 43). |

@@ -527,36 +527,36 @@ As a voter, I want to look back at a past federal ballot, who recommended what a
 ### PRD-0001.US-33 · See the lobbies in the federal Parliament by sector
 
 **Persona:** voter
-**Status:** pending
+**Status:** done
 **Covers:** _TODO_
 
 **Description:**
 As a voter, I want to see how many ties the members of the federal Parliament have with companies, associations and foundations, and in which sectors, so that I know which interests are present in Parliament before I look at a member or a ballot item (Research-0004 rulings 6 and 8; mockup [lobbies-page-v2.html](../mockups/lobbies-page-v2.html)).
 
 **Acceptance Criteria:**
-- [ ] A page « Lobbies au Parlement fédéral » in the Transparence panel replaces « Lobbies (bientôt) »; it is federal only, so it shows no territory selector, as on the media page (US-21).
-- [ ] At the top, two counts side by side, each with its own source line: the ties declared to the Parliament and how many are paid, with the Parliament's retrieval date (US-30); the ties Lobbywatch records, declared or not, with the export date.
-- [ ] « Les liens par secteur, selon Lobbywatch »: Lobbywatch's 14 sectors with their French names, the most ties first, each with its count of ties and « dont rémunérés », each linking to its Lobbywatch page (`daten.lobbywatch.ch/fr/branche/<id>`). The section says each tie is counted once, in the sector Lobbywatch gives the organisation, and how many ties have no sector and are left out.
-- [ ] The « dont rémunérés » column carries the note that Lobbywatch knows the pay of only part of its ties (« n sur m »), so the real number is higher (Research-0004 ruling 8).
-- [ ] The section's credit reads « Source : Lobbywatch.ch », association indépendante, the export date, CC BY-SA 4.0 with its link, and that the sectors and figures of the section fall under the same licence (ruling 6); Lobbywatch's ratings are not shown (§3).
-- [ ] « Les liens de chaque élu » sends to « Qui gouverne et qui siège », where each member's declared ties are listed (US-29).
-- [ ] « Qui entre au Palais fédéral ? »: each member may give a permanent badge to two people and Switzerland has no register of lobbyists; the number of « représentants de milieux intéressés » at the Conseil national and at the Conseil des États, without names (Research-0004 §Q2), with the register's date and a link to each council's register of accredited persons.
-- [ ] The page works at 360 px without sideways scroll and from `dist/index.html` with the network cut (goal 4).
+- [x] A page « Lobbies au Parlement fédéral » in the Transparence panel replaces « Lobbies (bientôt) »; it is federal only, so it shows no territory selector, as on the media page (US-21). As built (2026-12-01, PR #86): the page `#lobbies`, menu entry « Voir les lobbies » (« Lobbies » on narrow screens); it keeps the mockup's breadcrumb « Transparence › Lobbies », the only page with one (owner, 2026-12-01).
+- [x] At the top, two counts side by side, each with its own source line: the ties declared to the Parliament and how many are paid, with the Parliament's retrieval date (US-30); the ties Lobbywatch records, declared or not, with the export date. As built: the declared count's source line reads « Services du Parlement de l'Assemblée fédérale, Berne », as in US-29, not the mockup's « Parlement » (owner, 2026-12-01); on 01.12.2026, 1,979 ties declared and 933 paid (retrieved 29.11.2026), 7,798 ties at Lobbywatch (export of 01.12.2026).
+- [x] « Les liens par secteur, selon Lobbywatch »: Lobbywatch's 14 sectors with their French names, the most ties first, each with its count of ties and « dont rémunérés », each linking to its Lobbywatch page (`daten.lobbywatch.ch/fr/branche/<id>`). The section says each tie is counted once, in the sector Lobbywatch gives the organisation, and how many ties have no sector and are left out. As built: the sector address is the `lobbywatch-sectors` entry of `data/tools.json` followed by the id; the 14 sector pages answered 200 on 01.12.2026; 15 ties without a sector on the export of 01.12.2026.
+- [x] The « dont rémunérés » column carries the note that Lobbywatch knows the pay of only part of its ties (« n sur m »), so the real number is higher (Research-0004 ruling 8). As built: « n sur m » comes from the same export (pay known for 3,582 of 7,798 ties, 1,119 paid, on 01.12.2026).
+- [x] The section's credit reads « Source : Lobbywatch.ch », association indépendante, the export date, CC BY-SA 4.0 with its link, and that the sectors and figures of the section fall under the same licence (ruling 6); Lobbywatch's ratings are not shown (§3).
+- [x] « Les liens de chaque élu » sends to « Qui gouverne et qui siège », where each member's declared ties are listed (US-29). As built: the link opens « Qui gouverne et qui siège » at the federal level (`#institutions/ch`).
+- [x] « Qui entre au Palais fédéral ? »: each member may give a permanent badge to two people and Switzerland has no register of lobbyists; the number of « représentants de milieux intéressés » at the Conseil national and at the Conseil des États, without names (Research-0004 §Q2), with the register's date and a link to each council's register of accredited persons. As built: 195 and 43, register of 02.11.2026, recounted on 01.12.2026 by extracting the PDFs' text; a member's guest is labelled in the member's language, so the count adds « Interessenvertreter/in » and « Représentant/e de milieux intéressés » (`data/access-badges.json`). The registers are the Parliament's German addresses (no French version) and are also listed under « Sites officiels », as the CDF entry is (owner, 2026-12-01).
+- [x] The page works at 360 px without sideways scroll and from `dist/index.html` with the network cut (goal 4). As built: checked from disk with the network cut, in a 360 px frame, no sideways scroll; the desktop menu stays on one row at 1280 px.
 
 ### PRD-0001.US-34 · Generate the lobby counts from Lobbywatch and the Parliament
 
 **Persona:** maintainer
-**Status:** pending
+**Status:** done
 **Covers:** _TODO_
 
 **Description:**
 As a maintainer, I want the Lobbies page's counts to be generated from their sources so that they are never typed by hand and are as fresh as the members' ties (US-30, goal 5).
 
 **Acceptance Criteria:**
-- [ ] `npm run lobbywatch` also writes, from the same weekly export, the 14 sectors (Lobbywatch id and French name) with their count of current ties and of paid ties, the number of ties without a sector, and the numbers of ties whose pay is known and of all current ties; no name of a person or an organisation is kept. As in US-30, a current tie has no end or ends today or later.
-- [ ] `npm run check` fails when the sector counts plus the ties without a sector do not add up to the current ties, or when a sector appears twice.
-- [ ] The declared and paid counts at the top of the page are computed from `data/parliament-current.json` (US-30), not stored a second time.
-- [ ] The badge counts are recorded by hand in a data file, one count per council with the register's date and the evidence of the count, without names, the two registers of accredited persons being entries of the referential checked by `npm run links`; `npm run check` validates the file. Owner, 2026-12-01: the registers are PDFs the repository cannot read, and Lobbywatch's badge records are not the Parliament's register (Research-0004 ruling 8).
+- [x] `npm run lobbywatch` also writes, from the same weekly export, the 14 sectors (Lobbywatch id and French name) with their count of current ties and of paid ties, the number of ties without a sector, and the numbers of ties whose pay is known and of all current ties; no name of a person or an organisation is kept. As in US-30, a current tie has no end or ends today or later. As built: a tie's sector is its organisation's main interest group's sector; a tie is paid when its most recent year of pay is above zero; the command fails and writes nothing when a table or field is missing.
+- [x] `npm run check` fails when the sector counts plus the ties without a sector do not add up to the current ties, or when a sector appears twice. As built: it also fails when a sector's paid ties exceed its ties, and when the current ties differ from the sum of the members' Lobbywatch counts.
+- [x] The declared and paid counts at the top of the page are computed from `data/parliament-current.json` (US-30), not stored a second time.
+- [x] The badge counts are recorded by hand in a data file, one count per council with the register's date and the evidence of the count, without names, the two registers of accredited persons being entries of the referential checked by `npm run links`; `npm run check` validates the file. Owner, 2026-12-01: the registers are PDFs the repository cannot read, and Lobbywatch's badge records are not the Parliament's register (Research-0004 ruling 8). As built: `data/access-badges.json`, recounted by the README's « Lobbies : recompter les badges »; the registers are the entries `registre-accredites-cn` and `registre-accredites-ce` of `data/state-sites.json`.
 
 ## 5. Design Considerations
 
