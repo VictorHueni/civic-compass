@@ -138,6 +138,17 @@ test("a tie whose organisation has no interest group, or whose group has no sect
   assert.equal(file.lobbywatch.summary.current_ties, 5);
 });
 
+test("a tie with no organisation counts without a sector, in the current ties and in its member's count", async () => {
+  const ties = [...TIES, { id: 8, parlamentarier_id: 11, organisation_id: null, bis: null }];
+  const entries = [...TABLES.filter((t) => t.name !== "flat_interessenbindung.json"), { name: "flat_interessenbindung.json", text: JSON.stringify(ties) }];
+  const { code, writes, lines } = await run({ status: 200, body: exportZip(entries) });
+  assert.equal(code, 0, lines.join("\n"));
+  const file = JSON.parse(writes[0]?.content ?? "{}") as LobbywatchFile;
+  assert.equal(file.lobbywatch.summary.without_sector, 3);
+  assert.equal(file.lobbywatch.summary.current_ties, 6);
+  assert.deepEqual(file.lobbywatch.members.find((m) => m.lobbywatch_id === 11), { parliament_id: 4001, lobbywatch_id: 11, ties: 4 });
+});
+
 test("a sector's paid ties are those paid in their latest year: a tie paid earlier but not in its latest year is unpaid", async () => {
   const { writes } = await run();
   const file = JSON.parse(writes[0]?.content ?? "{}") as LobbywatchFile;

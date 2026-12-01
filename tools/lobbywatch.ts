@@ -102,7 +102,7 @@ export async function runLobbywatch(parliament: Parliament, dataDir: string, dep
       throw new Unexpected(`archive illisible (${(e as Error).message})`);
     }
     mps = rows(files, "flat_parlamentarier.json", ["id", "parlament_biografie_id"]);
-    ties = rows(files, "flat_interessenbindung.json", ["id", "parlamentarier_id", "organisation_id"]);
+    ties = rows(files, "flat_interessenbindung.json", ["id", "parlamentarier_id"], ["organisation_id"]);
     years = rows(files, "flat_interessenbindung_jahr.json", ["interessenbindung_id", "jahr", "verguetung"]);
     sectorRows = rows(files, "flat_branche.json", ["id"], [], ["name_fr"]);
     groups = rows(files, "flat_interessengruppe.json", ["id"], ["branche_id"]);
