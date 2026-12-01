@@ -4,16 +4,16 @@
 import { strict as assert } from "node:assert";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { DATA_FILES, type BallotFile, type CampaignFinancingFile, type DonorRemovalsFile } from "../src/types.ts";
+import { DATA_FILES, type AnySchema, type Ballot, type BallotFile, type BallotItem, type CampaignFinancingFile, type DonorRemovalsFile } from "../src/types.ts";
 import { checkFinancing, excelDate, financingSummary, readFinancing } from "./financing.ts";
 import { fingerprint } from "./media.ts";
 import { checkFile, Report } from "./schema.ts";
-import { financingFile } from "./test-ballots.ts";
+import { ballot, financingFile, item } from "./test-ballots.ts";
 import { readWorkbook, type Sheet } from "./xlsx.ts";
 
-function errorsOf(content: unknown, schema = DATA_FILES.campaign_financing.schema): string[] {
+function errorsOf(content: unknown, schema: AnySchema = DATA_FILES.campaign_financing.schema, file = "data/campaign-financing.json"): string[] {
   const report = new Report();
-  checkFile(content, schema, "data/campaign-financing.json", report);
+  checkFile(content, schema, file, report);
   return report.errors;
 }
 
@@ -72,6 +72,33 @@ test("a ballot item names its CDF id as an integer or null", () => {
   assert.ok(errors(ballot).some((e) => /« financing_id » doit être un nombre entier/.test(e)));
   delete ballot.ballot.items[0].financing_id;
   assert.ok(errors(ballot).some((e) => /champ « financing_id » manquant/.test(e)));
+});
+
+/* ---------- A ballot not yet documented (Plan-0001-ballot-transition increment 05) ---------- */
+
+const ballotErrors = (b: Ballot) => errorsOf({ _readme: "", ballot: b } satisfies BallotFile, DATA_FILES.ballot.schema, "data/ballot.json");
+
+test("a ballot item announced with its title only, without question, yes or no, passes the ballot schema", () => {
+  const announced = { ...item("foie-gras", null), question: null, yes: null, no: null };
+  assert.deepEqual(ballotErrors(ballot(announced)), []);
+});
+
+test("a ballot announced before its brochure and voting material passes the ballot schema", () => {
+  const announced: Ballot = { ...ballot(item("foie-gras", null)), brochure: null, voting_material: null };
+  assert.deepEqual(ballotErrors(announced), []);
+});
+
+test("a ballot item names its kind, one of the three the Federal Council's communiqués use", () => {
+  assert.deepEqual(ballotErrors(ballot(item("foie-gras", null))), []);
+  const { kind: _, ...withoutKind } = item("foie-gras", null);
+  assert.ok(ballotErrors(ballot(withoutKind as BallotItem)).some((e) => /champ « kind » manquant/.test(e)));
+  const unknown = { ...item("foie-gras", null), kind: "initiative" } as unknown as BallotItem;
+  assert.ok(ballotErrors(ballot(unknown)).some((e) => /« kind » vaut initiative \(attendu : popular_initiative, federal_decree, law_amendment\)/.test(e)));
+});
+
+test("a canton whose items are not yet recorded (null) passes the ballot schema, as one without any (empty list)", () => {
+  const b: Ballot = { ...ballot(item("foie-gras", null)), cantons: { VS: { items: null, url: "https://www.vs.ch/web/votel" }, FR: { items: [], url: "https://www.fr.ch/" } } };
+  assert.deepEqual(ballotErrors(b), []);
 });
 
 /* ---------- Reading one CDF export (increment 03) ---------- */

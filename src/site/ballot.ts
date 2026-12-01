@@ -34,7 +34,9 @@ function cantonalHtml(): string {
   const cant = cantonBallot();
   const sc = scope();
   if (sc.level !== "canton") return "";
-  return '<p class="cantonal-note">' + (cant.items.length
+  return '<p class="cantonal-note">' + (cant.items === null
+    ? "<b>" + esc(cantonName(sc.canton)) + ' :</b> objets cantonaux pas encore relevés. <a href="' + esc(cant.url) + '" target="_blank" rel="noopener noreferrer">Votations du canton</a>'
+    : cant.items.length
     ? "<b>" + esc(cantonName(sc.canton)) + " vote aussi sur :</b> " + cant.items.map(esc).join(" ; ") + ' <a href="' + esc(cant.url) + '" target="_blank" rel="noopener noreferrer">Détails</a>'
     : "<b>" + esc(cantonName(sc.canton)) + ' :</b> aucun objet cantonal retrouvé. <a href="' + esc(cant.url) + '" target="_blank" rel="noopener noreferrer">Vérifier sur le site du canton</a>') + "</p>";
 }
@@ -79,7 +81,7 @@ function renderStep(): void {
     h = '<div class="outcomes"><div class="outcome outcome--yes"><h4>Si vous votez OUI</h4><p>' + esc(o.yes) + '</p></div><div class="outcome outcome--no"><h4>Si vous votez NON</h4><p>' + esc(o.no) + "</p></div></div>" +
       (o.federal_council ? '<p class="recommendation">Conseil fédéral et Parlement : <b>' + (o.federal_council === "yes" ? "OUI" : "NON") + "</b></p>" : '<p class="recommendation">Recommandation du Conseil fédéral : voir la brochure officielle.</p>') +
       '<p class="mini">Résumé indicatif. La brochure officielle fait foi.</p>' +
-      link(o.url, "Page officielle de l'objet", "admin.ch") + link(ballot.brochure, "Brochure officielle (PDF)", "Explications du Conseil fédéral") +
+      link(o.url, "Page officielle de l'objet", "admin.ch") + (ballot.brochure ? link(ballot.brochure, "Brochure officielle (PDF)", "Explications du Conseil fédéral") : "") +
       link(toolUrl(TOOL_IDS.easyvote), "easyvote", "Expliqué simplement");
   } else if (step === 1) {
     h = '<p class="mini">Mots d\'ordre des partis nationaux. Seuls ceux retrouvés dans une source sont indiqués, les autres sont à confirmer sur le site du parti.</p>' +
@@ -88,7 +90,7 @@ function renderStep(): void {
   } else if (step === 2) {
     h = financingHtml(o.id, o.short);
   } else {
-    h = '<ol class="decide-steps"><li>Vérifiez que vous avez reçu le matériel de vote (' + esc(ballot.voting_material.replace("Le matériel de vote est reçu", "reçu")) + ").</li>" +
+    h = '<ol class="decide-steps">' + (ballot.voting_material ? "<li>Vérifiez que vous avez reçu le matériel de vote (" + esc(ballot.voting_material.replace("Le matériel de vote est reçu", "reçu")) + ").</li>" : "") +
       "<li>Votez par correspondance, ou dans votre commune le dimanche 29 novembre.</li><li>En cas de doute, contactez la chancellerie de votre commune ou de votre canton.</li></ol>" +
       link(cant.url, sc.level === "canton" ? "Votations du canton " + cantonName(sc.canton) : "Votations de votre canton", host(cant.url)) + link(stateSiteUrl(STATE_SITE_IDS.portal), "ch.ch", "Comment voter, droits politiques");
   }

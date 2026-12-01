@@ -52,7 +52,7 @@ Principles:
 6. **The site keeps working from disk.** The kept ballots are bundled at build time; `dist/index.html` works opened from disk with the network cut after every milestone (goal 4).
 
 **Overall Status:** in-progress
-**Current Increment:** 05
+**Current Increment:** 06
 
 ## Increment Plan
 
@@ -171,7 +171,9 @@ Prediction:
 
 ### Increment 05: A ballot not yet documented
 
-**Status:** pending
+**Status:** done
+
+As built (2026-12-01, code): enum values in English per `CLAUDE.md`, `popular_initiative`, `federal_decree`, `law_amendment`; the kinds of 29.11.2026 read on its admin.ch page (HTTP 200 on 2026-12-01): `avs` « l'arrêté fédéral sur le financement additionnel de l'AVS », `feux` and `couples` « l'initiative populaire », `armes` « la modification de la loi fédérale sur le matériel de guerre ». `ballotStatus` says « oui » for the explanations when the brochure and every item's question, yes and no are recorded, for the parties when every item has one, and for the CDF budgets as soon as one item has them (the CDF may publish none for an item, decision 5). `dayLabel` writes « 1er » for the first of the month. The type checker forced three lines of increment 06 into this one, each keeping the 29.11 page unchanged: `src/site/ballot.ts` leaves out the brochure link and the voting-material step while null, and a canton with `items: null` shows « objets cantonaux pas encore relevés » with its link, never « aucun objet cantonal retrouvé »; `src/site/app.ts` reads `items?.length`. `npm test` 179 pass, 0 fail; `npm run check` exit 0; `npm run build` exit 0.
 
 Scope:
 

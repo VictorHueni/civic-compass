@@ -191,7 +191,7 @@ function renderTiles(): void {
     const ok = isCovered(k);
     const g = GRID[k] as [number, number];
     const on = level === "canton" && canton === k;
-    const vote = cantonBallot(k)?.items.length;
+    const vote = cantonBallot(k)?.items?.length;
     h += '<button type="button" class="tile' + (ok ? " is-available" : "") + (on ? " is-on" : "") + '" style="grid-column:' + (g[0] + 1) + ";grid-row:" + (g[1] + 1) + '" data-c="' + k + '"' + (ok ? "" : " disabled") +
       ' aria-label="' + esc(cantonName(k)) + (ok ? "" : ", bientôt") + (vote ? ", objet cantonal en votation" : "") + '">' + k + (vote ? '<i aria-hidden="true"></i>' : "") + "</button>";
   });

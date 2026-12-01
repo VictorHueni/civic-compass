@@ -201,14 +201,19 @@ export type Recommendation = (typeof RECOMMENDATIONS)[number];
 /** A party may also leave the vote free ("liberté de vote"), when its own source says so. */
 export const PARTY_RECOMMENDATIONS = ["yes", "no", "free"] as const;
 export type PartyRecommendation = (typeof PARTY_RECOMMENDATIONS)[number];
+/** The kind of a federal item, as the Federal Council's communiqué names it: « Initiative populaire », « Arrêté fédéral », « Modification de loi ». */
+export const BALLOT_ITEM_KINDS = ["popular_initiative", "federal_decree", "law_amendment"] as const;
+export type BallotItemKind = (typeof BALLOT_ITEM_KINDS)[number];
 
 export interface BallotItem {
   id: string;
   short: string;
   title: string;
-  question: string;
-  yes: string;
-  no: string;
+  kind: BallotItemKind;
+  /** The question, and what a yes and a no change, from the Federal Council's explanations; null while not yet recorded. */
+  question: string | null;
+  yes: string | null;
+  no: string | null;
   /** Recommendation of the Federal Council and Parliament, null when not stated. */
   federal_council: Recommendation | null;
   url: string;
@@ -221,9 +226,10 @@ export const BALLOT_ITEM_SCHEMA: Schema<BallotItem> = {
   id: { kind: "string" },
   short: { kind: "string" },
   title: { kind: "string" },
-  question: { kind: "string" },
-  yes: { kind: "string" },
-  no: { kind: "string" },
+  kind: { kind: "enum", values: BALLOT_ITEM_KINDS },
+  question: { kind: "string", nullable: true },
+  yes: { kind: "string", nullable: true },
+  no: { kind: "string", nullable: true },
   federal_council: { kind: "enum", values: RECOMMENDATIONS, nullable: true },
   url: { kind: "url" },
   parties: { kind: "record", value: { kind: "enum", values: PARTY_RECOMMENDATIONS } },
@@ -231,12 +237,12 @@ export const BALLOT_ITEM_SCHEMA: Schema<BallotItem> = {
 };
 
 export interface CantonBallot {
-  /** Titles of the cantonal items voted the same day. */
-  items: string[];
+  /** Titles of the cantonal items voted the same day: [] when none was found, null while not yet recorded. */
+  items: string[] | null;
   url: string;
 }
 export const CANTON_BALLOT_SCHEMA: Schema<CantonBallot> = {
-  items: { kind: "list", item: { kind: "string" } },
+  items: { kind: "list", nullable: true, item: { kind: "string" } },
   url: { kind: "url" },
 };
 
@@ -252,9 +258,10 @@ export const SOURCE_SCHEMA: Schema<Source> = {
 export interface Ballot {
   date: string;
   label: string;
-  voting_material: string;
+  /** When the voting material arrives, and the Federal Council's explanations (PDF); null while not yet published. */
+  voting_material: string | null;
   page: string;
-  brochure: string;
+  brochure: string | null;
   items: BallotItem[];
   /** Keyed by canton code. */
   cantons: Record<string, CantonBallot>;
@@ -263,9 +270,9 @@ export interface Ballot {
 export const BALLOT_SCHEMA: Schema<Ballot> = {
   date: { kind: "date" },
   label: { kind: "string" },
-  voting_material: { kind: "string" },
+  voting_material: { kind: "string", nullable: true },
   page: { kind: "url" },
-  brochure: { kind: "url" },
+  brochure: { kind: "url", nullable: true },
   items: { kind: "list", item: { kind: "object", schema: BALLOT_ITEM_SCHEMA } },
   cantons: { kind: "record", value: { kind: "object", schema: CANTON_BALLOT_SCHEMA } },
   sources: { kind: "list", item: { kind: "object", schema: SOURCE_SCHEMA } },
