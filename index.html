@@ -25,14 +25,17 @@
       </div>
       <div class="menu__group">
       <p class="menu__title">Transparence</p>
-      <ul>
+      <button type="button" class="menu__toggle" aria-expanded="false" aria-controls="menu-transparency">Transparence<svg class="menu__chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+      <ul id="menu-transparency">
+        <li class="menu__panel-title">Transparence</li>
         <li><a href="#media" data-page="media"><b><span class="long-label">Savoir à qui appartiennent les médias</span><span class="short-label">Médias</span></b><small>Médias</small></a></li>
         <li><a class="menu__soon" aria-disabled="true"><b><span class="long-label">Voir les lobbies (bientôt)</span><span class="short-label">Lobbies (bientôt)</span></b><small>Lobbies, bientôt</small></a></li>
       </ul>
       </div>
       <div class="menu__group menu__group--state">
-      <p class="menu__title"><span class="long-label">Voir ce que fait l'État</span><span class="short-label">L'État</span></p>
-      <ul id="menu-state" class="menu__state-links"></ul>
+      <p class="menu__title">Voir ce que fait l'État</p>
+      <button type="button" class="menu__toggle" aria-expanded="false" aria-controls="menu-state">L'État<svg class="menu__chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+      <ul id="menu-state"></ul>
       </div>
     </nav>
   </div>
