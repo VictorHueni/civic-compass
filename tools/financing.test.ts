@@ -4,16 +4,16 @@
 import { strict as assert } from "node:assert";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { DATA_FILES, type BallotFile, type CampaignFinancingFile, type DonorRemovalsFile } from "../src/types.ts";
+import { DATA_FILES, PAST_BALLOTS_DIR, type AnySchema, type Ballot, type BallotFile, type BallotItem, type CampaignFinancingFile, type DonorRemovalsFile } from "../src/types.ts";
 import { checkFinancing, excelDate, financingSummary, readFinancing } from "./financing.ts";
 import { fingerprint } from "./media.ts";
 import { checkFile, Report } from "./schema.ts";
-import { financingFile } from "./test-ballots.ts";
+import { ballot, financingFile, item } from "./test-ballots.ts";
 import { readWorkbook, type Sheet } from "./xlsx.ts";
 
-function errorsOf(content: unknown, schema = DATA_FILES.campaign_financing.schema): string[] {
+function errorsOf(content: unknown, schema: AnySchema = DATA_FILES.campaign_financing.schema, file = "data/campaign-financing.json"): string[] {
   const report = new Report();
-  checkFile(content, schema, "data/campaign-financing.json", report);
+  checkFile(content, schema, file, report);
   return report.errors;
 }
 
@@ -72,6 +72,33 @@ test("a ballot item names its CDF id as an integer or null", () => {
   assert.ok(errors(ballot).some((e) => /« financing_id » doit être un nombre entier/.test(e)));
   delete ballot.ballot.items[0].financing_id;
   assert.ok(errors(ballot).some((e) => /champ « financing_id » manquant/.test(e)));
+});
+
+/* ---------- A ballot not yet documented (Plan-0001-ballot-transition increment 05) ---------- */
+
+const ballotErrors = (b: Ballot) => errorsOf({ _readme: "", ballot: b } satisfies BallotFile, DATA_FILES.ballot.schema, "data/ballot.json");
+
+test("a ballot item announced with its title only, without question, yes or no, passes the ballot schema", () => {
+  const announced = { ...item("foie-gras", null), question: null, yes: null, no: null };
+  assert.deepEqual(ballotErrors(ballot(announced)), []);
+});
+
+test("a ballot announced before its brochure and voting material passes the ballot schema", () => {
+  const announced: Ballot = { ...ballot(item("foie-gras", null)), brochure: null, voting_material: null };
+  assert.deepEqual(ballotErrors(announced), []);
+});
+
+test("a ballot item names its kind, one of the three the Federal Council's communiqués use", () => {
+  assert.deepEqual(ballotErrors(ballot(item("foie-gras", null))), []);
+  const { kind: _, ...withoutKind } = item("foie-gras", null);
+  assert.ok(ballotErrors(ballot(withoutKind as BallotItem)).some((e) => /champ « kind » manquant/.test(e)));
+  const unknown = { ...item("foie-gras", null), kind: "initiative" } as unknown as BallotItem;
+  assert.ok(ballotErrors(ballot(unknown)).some((e) => /« kind » vaut initiative \(attendu : popular_initiative, federal_decree, law_amendment\)/.test(e)));
+});
+
+test("a canton whose items are not yet recorded (null) passes the ballot schema, as one without any (empty list)", () => {
+  const b: Ballot = { ...ballot(item("foie-gras", null)), cantons: { VS: { items: null, url: "https://www.vs.ch/web/votel" }, FR: { items: [], url: "https://www.fr.ch/" } } };
+  assert.deepEqual(ballotErrors(b), []);
 });
 
 /* ---------- Reading one CDF export (increment 03) ---------- */
@@ -178,16 +205,18 @@ test("readFinancing gives null when the export holds no budget declaration", () 
 
 /* ---------- The rules of npm run check (increment 05) ---------- */
 
+/** The kept ballot of 29.11.2026, frozen since the switch to the next ballot, with today's removals. */
 function real() {
   const read = <T>(file: string) => JSON.parse(readFileSync(new URL(`../data/${file}`, import.meta.url), "utf8")) as T;
+  const kept = `${PAST_BALLOTS_DIR}/2026-11-29/`;
   return {
-    financing: read<CampaignFinancingFile>(DATA_FILES.campaign_financing.file).campaign_financing,
-    ballot: read<BallotFile>(DATA_FILES.ballot.file).ballot,
+    financing: read<CampaignFinancingFile>(kept + DATA_FILES.campaign_financing.file).campaign_financing,
+    ballot: read<BallotFile>(kept + DATA_FILES.ballot.file).ballot,
     removals: read<DonorRemovalsFile>(DATA_FILES.donor_removals.file).donor_removals,
   };
 }
 
-test("checkFinancing passes on the real files, and the summary counts items, committees and donations", () => {
+test("checkFinancing passes on the kept files of 29.11.2026, and the summary counts items, committees and donations", () => {
   const { financing, ballot, removals } = real();
   assert.deepEqual(checkFinancing(financing, ballot, removals), []);
   assert.match(financingSummary(financing), /^au \d{4}-\d{2}-\d{2} : 4 objets, 17 comités, 29 dons$/);

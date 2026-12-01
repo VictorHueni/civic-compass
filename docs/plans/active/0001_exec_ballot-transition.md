@@ -52,7 +52,7 @@ Principles:
 6. **The site keeps working from disk.** The kept ballots are bundled at build time; `dist/index.html` works opened from disk with the network cut after every milestone (goal 4).
 
 **Overall Status:** in-progress
-**Current Increment:** 05
+**Current Increment:** 09
 
 ## Increment Plan
 
@@ -171,7 +171,9 @@ Prediction:
 
 ### Increment 05: A ballot not yet documented
 
-**Status:** pending
+**Status:** done
+
+As built (2026-12-01, code): enum values in English per `CLAUDE.md`, `popular_initiative`, `federal_decree`, `law_amendment`; the kinds of 29.11.2026 read on its admin.ch page (HTTP 200 on 2026-12-01): `avs` « l'arrêté fédéral sur le financement additionnel de l'AVS », `feux` and `couples` « l'initiative populaire », `armes` « la modification de la loi fédérale sur le matériel de guerre ». `ballotStatus` says « oui » for the explanations when the brochure and every item's question, yes and no are recorded, for the parties when every item has one, and for the CDF budgets as soon as one item has them (the CDF may publish none for an item, decision 5). `dayLabel` writes « 1er » for the first of the month. The type checker forced three lines of increment 06 into this one, each keeping the 29.11 page unchanged: `src/site/ballot.ts` leaves out the brochure link and the voting-material step while null, and a canton with `items: null` shows « objets cantonaux pas encore relevés » with its link, never « aucun objet cantonal retrouvé »; `src/site/app.ts` reads `items?.length`. `npm test` 179 pass, 0 fail; `npm run check` exit 0; `npm run build` exit 0.
 
 Scope:
 
@@ -198,7 +200,9 @@ Prediction:
 
 ### Increment 06: The ballot page's empty states
 
-**Status:** pending
+**Status:** done
+
+As built (2026-12-01, code): the kicker from `dayLabel`, « Décider » from the same date in the middle of the sentence (« le dimanche 28 février 2027 », the year now shown); the list and each item's kicker show the item's `kind` (`KIND_LABEL` in `src/site/ballot-model.ts`), and the list shows the question, or the title while it is null; A1's box sits after the cantonal note, before the list. « Comprendre » without yes and no: « Le site affiche le titre officiel et le lien vers la source du Conseil fédéral ; la question et les arguments suivent avec ses explications. » (A2's note, « source » rather than « communiqué », since `url` is the item's page once it answers), and « Recommandation du Conseil fédéral : pas encore relevée. » while neither the recommendation nor the brochure is recorded. « Comparer » without any recommendation: A2's list of the national parties by `abbr`, each « pas encore relevé ». A null `financing_id`: decision 5's copy. The cantonal note of decision 6 came with increment 05. Checked from disk at 360 px with a scratch capture adapted from `docs/plans/active/transparency-media/capture-screens.ts`, three builds: `main`, this branch on the 29.11 data (text differs only by the kinds and the year in « Décider »; the kicker reads the same, now derived), and a scratch copy whose ballot holds A1's five titles and kinds with every other field null (A1 and A2 matched; no horizontal scroll on any screen). `grep -rn "29 novembre" src/site` is empty; `npm test` 179 pass, 0 fail; `npm run check` and `npm run build` exit 0.
 
 Scope:
 
@@ -220,7 +224,9 @@ Exit criteria:
 
 ### Increment 07: Switch to 28.02.2027
 
-**Status:** pending
+**Status:** done
+
+As built (2026-12-01, data): read on the day with the link checker's headers (plain curl gets 403 from admin.ch): the communiqué answers 200 and lists the five items as on 2026-11-29; `https://www.admin.ch/fr/votation-populaire-du-28-fevrier-2027` answers 404 and no item page was found (the communiqué links none, admin.ch's VoteInfo page lists none, a web search found none), so `page`, each item's `url` and `sources` are the communiqué. Titles are the communiqué's, `short` A1's; ids `foie-gras`, `democratie`, `aele-malaisie`, `lenu`, `cct`. All six cantons get a general page with `items: null`, each answering 200 on the day: VS, FR, NE and JU their 29.11 URLs, VD `https://www.vd.ch/etat-droit-finances/votations-et-elections`, GE `https://www.ge.ch/votations/`. `_readme` says what null means. `npm run campaign-financing` exit 1 as designed (written, five items without a CDF id), `items` empty, `retrieved_on` 2026-12-01, the disclaimer unchanged, and no « Attention » line: the CDF's tree lists no item of 28.02.2027. Two changes outside the prediction: the tests that used the current files as the 29.11 worked example (`tools/financing-model.test.ts`, `real()` in `tools/financing.test.ts`) now read the kept copy in `data/ballots/2026-11-29/`, assertions unchanged; and the list's title is `ballot.label`, as on A1, the count opening the lede, since no page showed the label the exit criterion names. `data/ballots/` unchanged. `npm test` 179 pass, 0 fail; `npm run check` exit 0, the « est archivé » notice gone; `npm run links` 257 links, 0 broken, 4 to check by hand (agefi, anneepolitique, 24heures, tdg); `npm run build` exit 0; from disk at 360 px the list, A1's box and the five items with their kinds, each step as A2, no horizontal scroll.
 
 Scope:
 
@@ -247,7 +253,9 @@ Prediction:
 
 ### Increment 08: The transition procedure in the README
 
-**Status:** pending
+**Status:** done
+
+As built (2026-12-01, docs): `README.md` gains « Passer au scrutin suivant » after « Outil local » (archive, the next ballot from the communiqué with null for what is not published, `npm run campaign-financing`, the gate, then each step as its source publishes), the `data/ballot.json` entry says what null means, a `data/ballots/<date>/` entry, the two commands in « Outil local »; « Financement des campagnes : corrections et retraits » gains « Les scrutins gardés » (the five-year rule with OFipo art. 17 al. 1, wording read again on Fedlex on 2026-12-01) and `npm run past-ballots` in step 3 of a removal; the sentence « les donateurs d'un scrutin passé quittent le site avec lui » is replaced, since a kept ballot now keeps them. `CLAUDE.md`: `data/ballots/` is never edited by hand. Milestone M2 done.
 
 Scope:
 
@@ -373,5 +381,5 @@ Exit criteria:
 | Milestone | Increments | Status | Coherent Outcome | Standalone Test Gate | Exit Criteria | Commit Guidance |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
 | M1: Kept ballots (US-32 data) | 01-04 | done | `data/ballots/<date>/` loaded, checked and link-checked; the five-year rule; `npm run past-ballots` applies removals and expiry; `npm run archive-ballot` keeps 29.11.2026; a notice when the ballot is past | `npm test && npm run check && npm run links` | 29.11.2026 kept byte for byte; a removed or expired donor in a kept ballot fails the check | `feat(ballot): …`, PR "feat(ballot): keep past ballots with their financing" |
-| M2: Switch to 28.02.2027 | 05-08 | pending | The site shows 28.02.2027 with option A's « pas encore relevé » on each step; no hard-coded date; the procedure written | `npm test && npm run check && npm run links && npm run build`, from disk at 360 px | Matches A1 and A2; the kept 29.11 files unchanged | PR "feat(ballot): move to the ballot of 28 February 2027" |
+| M2: Switch to 28.02.2027 | 05-08 | done | The site shows 28.02.2027 with option A's « pas encore relevé » on each step; no hard-coded date; the procedure written | `npm test && npm run check && npm run links && npm run build`, from disk at 360 px | Matches A1 and A2; the kept 29.11 files unchanged | PR "feat(ballot): move to the ballot of 28 February 2027" |
 | M3: « Votations passées » (US-32 page) | 09-12 | pending | The page lists 29.11.2026 with recommendations, budgets, donations and their leaving date; a kept item opens its three steps; the slice closed in the PRD and Research-0004 | `npm test && npm run check && npm run build`, from disk offline at 360 px | Matches artboard C; criteria of US-32 ticked | PR "feat(ballot): show past ballots and their money" |

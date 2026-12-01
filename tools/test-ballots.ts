@@ -5,7 +5,7 @@
 import type { Ballot, BallotItem, CampaignFinancingFile } from "../src/types.ts";
 
 export function item(id: string, financingId: number | null): BallotItem {
-  return { id, short: id, title: id, question: "?", yes: "", no: "", federal_council: null, url: "https://www.admin.ch/", parties: {}, financing_id: financingId };
+  return { id, short: id, title: id, kind: "popular_initiative", question: "?", yes: "", no: "", federal_council: null, url: "https://www.admin.ch/", parties: {}, financing_id: financingId };
 }
 export function ballot(...items: BallotItem[]): Ballot {
   return { date: "2026-11-29", label: "", voting_material: "", page: "https://www.admin.ch/", brochure: "https://www.admin.ch/", items, cantons: {}, sources: [] };
