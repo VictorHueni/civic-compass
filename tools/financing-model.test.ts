@@ -1,6 +1,7 @@
 /*
  * Tests of src/site/financing-model.ts (PRD-0001 US-26): what the step « Suivre l'argent » shows for a ballot item,
- * against the owner-approved mockup (artboard 1, item 33 AVS / TVA) and the generated data/campaign-financing.json.
+ * against the owner-approved mockup (artboard 1, item 33 AVS / TVA) and the kept financing of 29.11.2026
+ * (data/ballots/2026-11-29/campaign-financing.json, frozen since the switch to the next ballot).
  * Run: npm test.
  */
 import { strict as assert } from "node:assert";
@@ -10,7 +11,7 @@ import { amount, chf, donationsLeaveOn, financingView, PRIVATE_DONOR } from "../
 import type { CampaignFinancing, CampaignFinancingFile } from "../src/types.ts";
 
 const NBSP = " ";
-const REAL = (JSON.parse(readFileSync(new URL("../data/campaign-financing.json", import.meta.url), "utf8")) as CampaignFinancingFile).campaign_financing;
+const REAL = (JSON.parse(readFileSync(new URL("../data/ballots/2026-11-29/campaign-financing.json", import.meta.url), "utf8")) as CampaignFinancingFile).campaign_financing;
 const copy = (): CampaignFinancing => structuredClone(REAL);
 
 test("chf and amount write whole francs in groups of three, joined by no-break spaces", () => {

@@ -80,8 +80,8 @@ function renderList(): void {
     .join("");
   $("ballot").innerHTML =
     '<p class="kicker">' + dayLabel(ballot.date) + " · " + countdown + "</p>" +
-    '<h1 id="t-ballot" class="h-page">' + n + " objets à trancher</h1>" +
-    '<p class="lede">Touchez un objet pour comprendre l\'enjeu, comparer les positions et décider.' + (ballot.voting_material ? " " + esc(ballot.voting_material) : "") + "</p>" + cantonalHtml() + statusHtml() +
+    '<h1 id="t-ballot" class="h-page">' + esc(ballot.label) + "</h1>" +
+    '<p class="lede">' + n + " objets à trancher. Touchez un objet pour comprendre l'enjeu, comparer les positions et décider." + (ballot.voting_material ? " " + esc(ballot.voting_material) : "") + "</p>" + cantonalHtml() + statusHtml() +
     '<ol class="ballot-list">' + lis + "</ol>";
 }
 function renderStep(): void {

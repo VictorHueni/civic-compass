@@ -4,7 +4,7 @@
 import { strict as assert } from "node:assert";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { DATA_FILES, type AnySchema, type Ballot, type BallotFile, type BallotItem, type CampaignFinancingFile, type DonorRemovalsFile } from "../src/types.ts";
+import { DATA_FILES, PAST_BALLOTS_DIR, type AnySchema, type Ballot, type BallotFile, type BallotItem, type CampaignFinancingFile, type DonorRemovalsFile } from "../src/types.ts";
 import { checkFinancing, excelDate, financingSummary, readFinancing } from "./financing.ts";
 import { fingerprint } from "./media.ts";
 import { checkFile, Report } from "./schema.ts";
@@ -205,16 +205,18 @@ test("readFinancing gives null when the export holds no budget declaration", () 
 
 /* ---------- The rules of npm run check (increment 05) ---------- */
 
+/** The kept ballot of 29.11.2026, frozen since the switch to the next ballot, with today's removals. */
 function real() {
   const read = <T>(file: string) => JSON.parse(readFileSync(new URL(`../data/${file}`, import.meta.url), "utf8")) as T;
+  const kept = `${PAST_BALLOTS_DIR}/2026-11-29/`;
   return {
-    financing: read<CampaignFinancingFile>(DATA_FILES.campaign_financing.file).campaign_financing,
-    ballot: read<BallotFile>(DATA_FILES.ballot.file).ballot,
+    financing: read<CampaignFinancingFile>(kept + DATA_FILES.campaign_financing.file).campaign_financing,
+    ballot: read<BallotFile>(kept + DATA_FILES.ballot.file).ballot,
     removals: read<DonorRemovalsFile>(DATA_FILES.donor_removals.file).donor_removals,
   };
 }
 
-test("checkFinancing passes on the real files, and the summary counts items, committees and donations", () => {
+test("checkFinancing passes on the kept files of 29.11.2026, and the summary counts items, committees and donations", () => {
   const { financing, ballot, removals } = real();
   assert.deepEqual(checkFinancing(financing, ballot, removals), []);
   assert.match(financingSummary(financing), /^au \d{4}-\d{2}-\d{2} : 4 objets, 17 comités, 29 dons$/);

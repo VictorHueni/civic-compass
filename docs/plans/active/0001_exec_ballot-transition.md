@@ -52,7 +52,7 @@ Principles:
 6. **The site keeps working from disk.** The kept ballots are bundled at build time; `dist/index.html` works opened from disk with the network cut after every milestone (goal 4).
 
 **Overall Status:** in-progress
-**Current Increment:** 07
+**Current Increment:** 08
 
 ## Increment Plan
 
@@ -224,7 +224,9 @@ Exit criteria:
 
 ### Increment 07: Switch to 28.02.2027
 
-**Status:** pending
+**Status:** done
+
+As built (2026-12-01, data): read on the day with the link checker's headers (plain curl gets 403 from admin.ch): the communiqué answers 200 and lists the five items as on 2026-11-29; `https://www.admin.ch/fr/votation-populaire-du-28-fevrier-2027` answers 404 and no item page was found (the communiqué links none, admin.ch's VoteInfo page lists none, a web search found none), so `page`, each item's `url` and `sources` are the communiqué. Titles are the communiqué's, `short` A1's; ids `foie-gras`, `democratie`, `aele-malaisie`, `lenu`, `cct`. All six cantons get a general page with `items: null`, each answering 200 on the day: VS, FR, NE and JU their 29.11 URLs, VD `https://www.vd.ch/etat-droit-finances/votations-et-elections`, GE `https://www.ge.ch/votations/`. `_readme` says what null means. `npm run campaign-financing` exit 1 as designed (written, five items without a CDF id), `items` empty, `retrieved_on` 2026-12-01, the disclaimer unchanged, and no « Attention » line: the CDF's tree lists no item of 28.02.2027. Two changes outside the prediction: the tests that used the current files as the 29.11 worked example (`tools/financing-model.test.ts`, `real()` in `tools/financing.test.ts`) now read the kept copy in `data/ballots/2026-11-29/`, assertions unchanged; and the list's title is `ballot.label`, as on A1, the count opening the lede, since no page showed the label the exit criterion names. `data/ballots/` unchanged. `npm test` 179 pass, 0 fail; `npm run check` exit 0, the « est archivé » notice gone; `npm run links` 257 links, 0 broken, 4 to check by hand (agefi, anneepolitique, 24heures, tdg); `npm run build` exit 0; from disk at 360 px the list, A1's box and the five items with their kinds, each step as A2, no horizontal scroll.
 
 Scope:
 
