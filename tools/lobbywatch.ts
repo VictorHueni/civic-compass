@@ -1,13 +1,15 @@
 /*
  * `npm run lobbywatch` (PRD-0001 US-30): downloads Lobbywatch's weekly flat JSON export and writes, for each member of
  * the councils in data/parliament-current.json, Lobbywatch's id and its count of the member's current ties
- * (data/lobbywatch.json). The match is Lobbywatch's `parlament_biografie_id`, the Parliament API's person id. Only
- * these numbers are kept: no name and no tie leave the export. No key is needed.
+ * (data/lobbywatch.json). The match is Lobbywatch's `parlament_biografie_id`, the Parliament API's person id.
+ * US-34 adds, from the same export and for the same ties, Lobbywatch's sectors with their current and paid ties, and the
+ * ties without a sector, with a known pay and in all. Only these numbers and the sectors' French names are kept: no
+ * name of a person or an organisation and no tie leave the export. No key is needed.
  *
  * Messages are in French: the maintainers read them in French.
  */
 import { join } from "node:path";
-import { DATA_FILES, type Lobbywatch, type LobbywatchFile, type LobbywatchMember, type Parliament } from "../src/types.ts";
+import { DATA_FILES, type Lobbywatch, type LobbywatchFile, type LobbywatchMember, type LobbywatchSector, type LobbywatchSummary, type Parliament } from "../src/types.ts";
 import { checkFile, isPlainObject, Report } from "./schema.ts";
 import { unzip } from "./xlsx.ts";
 
@@ -23,7 +25,11 @@ const README =
   "Généré par « npm run lobbywatch » depuis l'export JSON hebdomadaire de Lobbywatch.ch : ne pas modifier à la main, relancer la commande. " +
   "Pour chaque membre des conseils de data/parliament-current.json : son id chez Lobbywatch et le nombre de ses liens actuels selon Lobbywatch " +
   "(déclarés au Parlement ou non), rapprochés par parlament_biografie_id (l'id de la personne dans l'API du Parlement). " +
-  "Aucun nom ni lien n'est repris. Données de Lobbywatch.ch sous licence CC BY-SA 4.0, à créditer à côté du nombre affiché.";
+  "Pour les mêmes liens actuels (sans fin, ou finissant aujourd'hui ou plus tard), les 14 secteurs de Lobbywatch (id et nom français) " +
+  "avec leurs liens et leurs liens rémunérés : le secteur d'un lien est celui du groupe d'intérêts principal de son organisation ; " +
+  "un lien est rémunéré si sa rémunération de la dernière année connue est supérieure à zéro. summary donne les liens sans secteur, " +
+  "ceux dont la rémunération est connue (au moins une année) et tous les liens actuels. " +
+  "Aucun nom de personne ou d'organisation ni lien n'est repris. Données de Lobbywatch.ch sous licence CC BY-SA 4.0, à créditer à côté des nombres affichés.";
 
 /** What the command needs from the outside, so that the tests can replace the network and the disk. */
 export interface LobbywatchDeps {
@@ -36,8 +42,11 @@ export interface LobbywatchDeps {
 
 class Unexpected extends Error {}
 
-/** The JSON list in entry `name` of the export, each row with the integer fields `ints` (and anything else). */
-function rows(files: Map<string, Buffer>, name: string, ints: string[]): Record<string, unknown>[] {
+/**
+ * The JSON list in entry `name` of the export, each row with the integer fields `ints`, the fields `nullableInts`
+ * (an integer or null), the text fields `strings`, and anything else.
+ */
+function rows(files: Map<string, Buffer>, name: string, ints: string[], nullableInts: string[] = [], strings: string[] = []): Record<string, unknown>[] {
   const buf = files.get(name);
   if (!buf) throw new Unexpected(`fichier ${name} absent de l'export`);
   let list: unknown;
@@ -50,6 +59,10 @@ function rows(files: Map<string, Buffer>, name: string, ints: string[]): Record<
   list.forEach((row, i) => {
     if (!isPlainObject(row)) throw new Unexpected(`${name}, ligne ${i + 1} : pas un objet`);
     for (const k of ints) if (!Number.isInteger(row[k])) throw new Unexpected(`${name}, ligne ${i + 1} : « ${k} » absent ou pas un entier`);
+    for (const k of nullableInts) {
+      if (!(k in row) || (row[k] !== null && !Number.isInteger(row[k]))) throw new Unexpected(`${name}, ligne ${i + 1} : « ${k} » absent ou ni un entier ni null`);
+    }
+    for (const k of strings) if (typeof row[k] !== "string" || row[k] === "") throw new Unexpected(`${name}, ligne ${i + 1} : « ${k} » absent ou vide`);
   });
   return list as Record<string, unknown>[];
 }
@@ -77,6 +90,10 @@ export async function runLobbywatch(parliament: Parliament, dataDir: string, dep
 
   let mps: Record<string, unknown>[];
   let ties: Record<string, unknown>[];
+  let sectorRows: Record<string, unknown>[];
+  let groups: Record<string, unknown>[];
+  let organisations: Record<string, unknown>[];
+  let years: Record<string, unknown>[];
   try {
     let files: Map<string, Buffer>;
     try {
@@ -85,7 +102,11 @@ export async function runLobbywatch(parliament: Parliament, dataDir: string, dep
       throw new Unexpected(`archive illisible (${(e as Error).message})`);
     }
     mps = rows(files, "flat_parlamentarier.json", ["id", "parlament_biografie_id"]);
-    ties = rows(files, "flat_interessenbindung.json", ["parlamentarier_id"]);
+    ties = rows(files, "flat_interessenbindung.json", ["id", "parlamentarier_id", "organisation_id"]);
+    years = rows(files, "flat_interessenbindung_jahr.json", ["interessenbindung_id", "jahr", "verguetung"]);
+    sectorRows = rows(files, "flat_branche.json", ["id"], [], ["name_fr"]);
+    groups = rows(files, "flat_interessengruppe.json", ["id"], ["branche_id"]);
+    organisations = rows(files, "flat_organisation.json", ["id"], ["interessengruppe_id"]);
   } catch (e) {
     if (!(e instanceof Unexpected)) throw e;
     deps.log(`Échec : réponse inattendue de Lobbywatch : ${e.message}. Rien écrit.`);
@@ -111,6 +132,38 @@ export async function runLobbywatch(parliament: Parliament, dataDir: string, dep
   }
   const leftOut = mps.filter((m) => !memberIds.has(m.parlament_biografie_id as number)).length;
 
+  // The sectors count the current ties of the matched members only, as the members' counts do.
+  const matched = new Set(members.map((m) => m.lobbywatch_id));
+  const groupOf = new Map(organisations.map((o) => [o.id as number, o.interessengruppe_id as number | null]));
+  const sectorOfGroup = new Map(groups.map((g) => [g.id as number, g.branche_id as number | null]));
+  // A tie's pay is its pay in its latest year; a tie without any year has an unknown pay.
+  const latest = new Map<number, { year: number; pay: number }>();
+  for (const y of years) {
+    const id = y.interessenbindung_id as number;
+    const seen = latest.get(id);
+    if (!seen || (y.jahr as number) > seen.year) latest.set(id, { year: y.jahr as number, pay: y.verguetung as number });
+  }
+  const bySector = new Map<number, { ties: number; paid: number }>();
+  const summary: LobbywatchSummary = { current_ties: 0, without_sector: 0, pay_known: 0 };
+  for (const t of ties) {
+    if (!current(t.bis, deps.today) || !matched.has(t.parlamentarier_id as number)) continue;
+    summary.current_ties++;
+    if (latest.has(t.id as number)) summary.pay_known++;
+    const group = groupOf.get(t.organisation_id as number);
+    const sector = group == null ? undefined : sectorOfGroup.get(group);
+    if (sector == null) {
+      summary.without_sector++;
+      continue;
+    }
+    const count = bySector.get(sector) ?? { ties: 0, paid: 0 };
+    count.ties++;
+    if ((latest.get(t.id as number)?.pay ?? 0) > 0) count.paid++;
+    bySector.set(sector, count);
+  }
+  const sectors: LobbywatchSector[] = sectorRows
+    .map((s) => ({ id: s.id as number, name: s.name_fr as string, ...(bySector.get(s.id as number) ?? { ties: 0, paid: 0 }) }))
+    .sort((a, b) => a.id - b.id);
+
   const file: LobbywatchFile = {
     _readme: README,
     lobbywatch: {
@@ -121,6 +174,8 @@ export async function runLobbywatch(parliament: Parliament, dataDir: string, dep
       license_url: LICENSE_URL,
       retrieved_on: deps.today,
       members,
+      sectors,
+      summary,
     },
   };
   const report = new Report();
@@ -132,6 +187,10 @@ export async function runLobbywatch(parliament: Parliament, dataDir: string, dep
   deps.write(join(dataDir, DATA_FILES.lobbywatch.file), JSON.stringify(file, null, 2) + "\n");
   const total = members.reduce((n, m) => n + m.ties, 0);
   deps.log(`Écrit data/${DATA_FILES.lobbywatch.file} : ${members.length} membres sur ${councils.length}, ${total} liens selon Lobbywatch.`);
+  deps.log(
+    `${sectors.length} secteurs, ${summary.without_sector} lien(s) sans secteur, rémunération connue pour ${summary.pay_known} sur ${summary.current_ties}, ` +
+      `${sectors.reduce((n, s) => n + s.paid, 0)} rémunéré(s) dans un secteur.`,
+  );
   for (const line of absent) deps.log(line);
   if (leftOut > 0) deps.log(`${leftOut} ligne(s) de Lobbywatch sans membre actuel dans data/${DATA_FILES.parliament.file}, laissée(s) de côté.`);
   return 0;

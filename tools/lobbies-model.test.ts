@@ -47,6 +47,8 @@ const lobbywatch = (members: Lobbywatch["members"], retrieved_on = "2026-11-28")
   license_url: "https://creativecommons.org/licenses/by-sa/4.0/deed.fr",
   retrieved_on,
   members,
+  sectors: [],
+  summary: { current_ties: 0, without_sector: 0, pay_known: 0 },
 });
 const NO_LOBBYWATCH = lobbywatch([]);
 

@@ -33,19 +33,51 @@ const MPS = [
   { id: 12, parlament_biografie_id: 4002, nachname: "Beispiel" },
   { id: 13, parlament_biografie_id: 9999, nachname: "Ancien" },
 ];
-const TIES = [
-  { id: 1, parlamentarier_id: 11, bis: null },
-  { id: 2, parlamentarier_id: 11, bis: null },
-  { id: 3, parlamentarier_id: 11, bis: "2026-01-31" }, // ended: not counted
-  { id: 4, parlamentarier_id: 11, bis: "2027-06-30" }, // ends later: counted
-  { id: 5, parlamentarier_id: 12, bis: null },
-  { id: 6, parlamentarier_id: 13, bis: null },
+/** Three sectors, one without any tie; the organisation names are never kept. */
+const SECTORS = [
+  { id: 1, name_fr: "Santé", name_de: "Gesundheit" },
+  { id: 9, name_fr: "Économie", name_de: "Wirtschaft" },
+  { id: 4, name_fr: "Environnement", name_de: "Umwelt" },
 ];
-const exportZip = (entries: Entry[] = [
+const GROUPS = [
+  { id: 100, branche_id: 9, name_fr: "Banques fictives" },
+  { id: 101, branche_id: 1, name_fr: "Hôpitaux fictifs" },
+  { id: 102, branche_id: null, name_fr: "Groupe sans secteur" },
+];
+/** Organisation 504 is missing from the table, as when Lobbywatch gives an organisation no interest group. */
+const ORGANISATIONS = [
+  { id: 500, interessengruppe_id: 100, name_de: "Fiktiv Bank AG" },
+  { id: 501, interessengruppe_id: 101, name_de: "Fiktiv Spital" },
+  { id: 502, interessengruppe_id: 102, name_de: "Fiktiv Verein" },
+];
+const TIES = [
+  { id: 1, parlamentarier_id: 11, organisation_id: 500, bis: null },
+  { id: 2, parlamentarier_id: 11, organisation_id: 500, bis: null },
+  { id: 3, parlamentarier_id: 11, organisation_id: 501, bis: "2026-01-31" }, // ended: not counted
+  { id: 4, parlamentarier_id: 11, organisation_id: 501, bis: "2027-06-30" }, // ends later: counted
+  { id: 5, parlamentarier_id: 12, organisation_id: 504, bis: null }, // organisation not in the table: no sector
+  { id: 6, parlamentarier_id: 13, organisation_id: 500, bis: null }, // former member: not counted
+  { id: 7, parlamentarier_id: 12, organisation_id: 502, bis: null }, // group without sector
+];
+/** Pay per tie and year, in no particular order; tie 4 has no year. */
+const YEARS = [
+  { interessenbindung_id: 1, jahr: 2025, verguetung: 0 }, // paid in 2024, not in its latest year: unpaid
+  { interessenbindung_id: 1, jahr: 2024, verguetung: 1000 },
+  { interessenbindung_id: 2, jahr: 2025, verguetung: 500 },
+  { interessenbindung_id: 3, jahr: 2025, verguetung: 900 }, // ended tie: not counted
+  { interessenbindung_id: 5, jahr: 2025, verguetung: 200 },
+  { interessenbindung_id: 6, jahr: 2025, verguetung: 100 }, // former member: not counted
+  { interessenbindung_id: 7, jahr: 2024, verguetung: 0 },
+];
+const TABLES: Entry[] = [
+  { name: "flat_interessenbindung_jahr.json", text: JSON.stringify(YEARS) },
   { name: "flat_parlamentarier.json", text: JSON.stringify(MPS) },
   { name: "flat_interessenbindung.json", text: JSON.stringify(TIES) },
-  { name: "lobbywatch_daten_merkblatt.pdf", text: "%PDF", method: 0 },
-]) => zip(entries);
+  { name: "flat_branche.json", text: JSON.stringify(SECTORS) },
+  { name: "flat_interessengruppe.json", text: JSON.stringify(GROUPS) },
+  { name: "flat_organisation.json", text: JSON.stringify(ORGANISATIONS) },
+];
+const exportZip = (entries: Entry[] = [...TABLES, { name: "lobbywatch_daten_merkblatt.pdf", text: "%PDF", method: 0 }]) => zip(entries);
 
 type Answer = { status: number; body: Buffer | string } | Error;
 
@@ -80,8 +112,49 @@ test("a run writes only data/lobbywatch.json, valid, one row per matched member 
   assert.equal(file.lobbywatch.request, EXPORT_URL);
   assert.deepEqual(file.lobbywatch.members, [
     { parliament_id: 4001, lobbywatch_id: 11, ties: 3 },
-    { parliament_id: 4002, lobbywatch_id: 12, ties: 1 },
+    { parliament_id: 4002, lobbywatch_id: 12, ties: 2 },
   ]);
+});
+
+test("each sector counts the current ties of the members, through the organisation's interest group; no name is kept", async () => {
+  const { writes } = await run();
+  const content = writes[0]?.content ?? "{}";
+  const file = JSON.parse(content) as LobbywatchFile;
+  assert.deepEqual(
+    file.lobbywatch.sectors.map((s) => [s.id, s.name, s.ties]),
+    [
+      [1, "Santé", 1],
+      [4, "Environnement", 0],
+      [9, "Économie", 2],
+    ],
+  );
+  for (const name of ["Gesundheit", "Fiktiv", "fictiv", "Muster"]) assert.ok(!content.includes(name), name);
+});
+
+test("a tie whose organisation has no interest group, or whose group has no sector, counts without a sector, and all current ties are counted", async () => {
+  const { writes } = await run();
+  const file = JSON.parse(writes[0]?.content ?? "{}") as LobbywatchFile;
+  assert.equal(file.lobbywatch.summary.without_sector, 2);
+  assert.equal(file.lobbywatch.summary.current_ties, 5);
+});
+
+test("a sector's paid ties are those paid in their latest year: a tie paid earlier but not in its latest year is unpaid", async () => {
+  const { writes } = await run();
+  const file = JSON.parse(writes[0]?.content ?? "{}") as LobbywatchFile;
+  assert.deepEqual(
+    file.lobbywatch.sectors.map((s) => [s.name, s.ties, s.paid]),
+    [
+      ["Santé", 1, 0],
+      ["Environnement", 0, 0],
+      ["Économie", 2, 1],
+    ],
+  );
+});
+
+test("a current tie with no year of pay has an unknown pay; any year, even at zero, makes it known", async () => {
+  const { writes } = await run();
+  const file = JSON.parse(writes[0]?.content ?? "{}") as LobbywatchFile;
+  assert.equal(file.lobbywatch.summary.pay_known, 4);
 });
 
 test("a member absent from the export is reported by name and the file is still written", async () => {
@@ -119,6 +192,28 @@ test("an export without the members' file, or a member without parlament_biograf
   }
 });
 
+test("an export without a table the sectors need, or with a row missing a field they need, writes nothing and exits 1", async () => {
+  const without = (name: string) => TABLES.filter((t) => t.name !== name);
+  const replaced = (name: string, list: unknown[]) => [...without(name), { name, text: JSON.stringify(list) }];
+  const cases: [Entry[], string][] = [
+    [without("flat_branche.json"), "flat_branche.json absent"],
+    [without("flat_interessengruppe.json"), "flat_interessengruppe.json absent"],
+    [without("flat_organisation.json"), "flat_organisation.json absent"],
+    [without("flat_interessenbindung_jahr.json"), "flat_interessenbindung_jahr.json absent"],
+    [replaced("flat_branche.json", [{ id: 1, name_de: "Gesundheit" }]), "« name_fr »"],
+    [replaced("flat_interessengruppe.json", [{ id: 100 }]), "« branche_id »"],
+    [replaced("flat_organisation.json", [{ id: 500, interessengruppe_id: "100" }]), "« interessengruppe_id »"],
+    [replaced("flat_interessenbindung.json", [{ id: 1, parlamentarier_id: 11, bis: null }]), "« organisation_id »"],
+    [replaced("flat_interessenbindung_jahr.json", [{ interessenbindung_id: 1, jahr: 2025 }]), "« verguetung »"],
+  ];
+  for (const [entries, reason] of cases) {
+    const { code, writes, lines } = await run({ status: 200, body: exportZip(entries) });
+    assert.equal(code, 1, reason);
+    assert.deepEqual(writes, [], reason);
+    assert.ok(lines.some((l) => l.includes("réponse inattendue de Lobbywatch") && l.includes(reason)), reason + "\n" + lines.join("\n"));
+  }
+});
+
 /* ---------- Rules of `npm run check` (increment 04) ---------- */
 
 const lobbywatch = (members: LobbywatchMember[]): Lobbywatch => ({
@@ -129,6 +224,8 @@ const lobbywatch = (members: LobbywatchMember[]): Lobbywatch => ({
   license_url: "https://creativecommons.org/licenses/by-sa/4.0/deed.fr",
   retrieved_on: TODAY,
   members,
+  sectors: [],
+  summary: { current_ties: 0, without_sector: 0, pay_known: 0 },
 });
 
 test("checkLobbywatch passes on the committed files", () => {
