@@ -52,7 +52,7 @@ Principles:
 6. **The site keeps working from disk.** The kept ballots are bundled at build time; `dist/index.html` works opened from disk with the network cut after every milestone (goal 4).
 
 **Overall Status:** in-progress
-**Current Increment:** 04
+**Current Increment:** 05
 
 ## Increment Plan
 
@@ -140,9 +140,9 @@ Exit criteria:
 
 ### Increment 04: `npm run archive-ballot` and the past-date notice
 
-**Status:** in-progress
+**Status:** done
 
-As built (2026-11-29, code): `deps.copy` takes paths relative to `data/` (`ballot.json` to `ballots/2026-11-29/ballot.json`); the adapter creates the folder and copies with `COPYFILE_EXCL`, so it never overwrites a kept file even if called outside `runArchiveBallot`. The tools keep their own `swissDate`, since `src/site/dom.ts` needs the DOM types the tools' project does not compile. On 2026-11-29 the real command refused (« n'a pas encore eu lieu »); on a scratch copy of `data/` with the ballot dated 22.11.2026 the check gave the « est passé » notice, the archive copied both files byte for byte (`cmp`), the check then said « votations passées : 1 » with the « est archivé » notice, and a second run refused. Left for 30.11.2026 or later: Scope 3, the real run and its commit.
+As built (2026-11-29, code): `deps.copy` takes paths relative to `data/` (`ballot.json` to `ballots/2026-11-29/ballot.json`); the adapter creates the folder and copies with `COPYFILE_EXCL`, so it never overwrites a kept file even if called outside `runArchiveBallot`. The tools keep their own `swissDate`, since `src/site/dom.ts` needs the DOM types the tools' project does not compile. On 2026-11-29 the real command refused (« n'a pas encore eu lieu »); on a scratch copy of `data/` with the ballot dated 22.11.2026 the check gave the « est passé » notice, the archive copied both files byte for byte (`cmp`), the check then said « votations passées : 1 » with the « est archivé » notice, and a second run refused. Scope 3 on 2026-12-01: the real `npm run archive-ballot` copied both files into `data/ballots/2026-11-29/` (`cmp` identical to `data/ballot.json` and `data/campaign-financing.json`); `npm run check` exit 0 with « votations passées : 1 » and the notice « le scrutin du 29.11.2026 est archivé : passer au suivant (README) »; `npm test` 169 pass, 0 fail; `npm run links` 254 links, 0 broken, 4 to check by hand (agefi, anneepolitique, 24heures, tdg), as before.
 
 Scope:
 
@@ -372,6 +372,6 @@ Exit criteria:
 
 | Milestone | Increments | Status | Coherent Outcome | Standalone Test Gate | Exit Criteria | Commit Guidance |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| M1: Kept ballots (US-32 data) | 01-04 | pending | `data/ballots/<date>/` loaded, checked and link-checked; the five-year rule; `npm run past-ballots` applies removals and expiry; `npm run archive-ballot` keeps 29.11.2026; a notice when the ballot is past | `npm test && npm run check && npm run links` | 29.11.2026 kept byte for byte; a removed or expired donor in a kept ballot fails the check | `feat(ballot): …`, PR "feat(ballot): keep past ballots with their financing" |
+| M1: Kept ballots (US-32 data) | 01-04 | done | `data/ballots/<date>/` loaded, checked and link-checked; the five-year rule; `npm run past-ballots` applies removals and expiry; `npm run archive-ballot` keeps 29.11.2026; a notice when the ballot is past | `npm test && npm run check && npm run links` | 29.11.2026 kept byte for byte; a removed or expired donor in a kept ballot fails the check | `feat(ballot): …`, PR "feat(ballot): keep past ballots with their financing" |
 | M2: Switch to 28.02.2027 | 05-08 | pending | The site shows 28.02.2027 with option A's « pas encore relevé » on each step; no hard-coded date; the procedure written | `npm test && npm run check && npm run links && npm run build`, from disk at 360 px | Matches A1 and A2; the kept 29.11 files unchanged | PR "feat(ballot): move to the ballot of 28 February 2027" |
 | M3: « Votations passées » (US-32 page) | 09-12 | pending | The page lists 29.11.2026 with recommendations, budgets, donations and their leaving date; a kept item opens its three steps; the slice closed in the PRD and Research-0004 | `npm test && npm run check && npm run build`, from disk offline at 360 px | Matches artboard C; criteria of US-32 ticked | PR "feat(ballot): show past ballots and their money" |
