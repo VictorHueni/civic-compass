@@ -4,8 +4,8 @@
  * (owner-approved 29.11.2026).
  *
  * The page is a list of sections, each a field of LobbiesView: the introduction and the two top counts, each with its
- * own source line (the Parliament's declared ties, Lobbywatch's recorded ties, never mixed). A later section (the
- * sectors, the access badges) adds its field here, and its data to LobbiesData.
+ * own source line (the Parliament's declared ties, Lobbywatch's recorded ties, never mixed), then Lobbywatch's sectors
+ * with their lines and credit. A later section (the access badges) adds its field here, and its data to LobbiesData.
  *
  * Pure functions, without DOM or data import, shared by the site and the tests.
  */
@@ -41,15 +41,76 @@ export interface RecordedCount {
   source: string;
 }
 
+/** One of Lobbywatch's sectors: a link to its page on Lobbywatch (the referential's entry plus `id`). */
+export interface SectorRow {
+  /** Lobbywatch's id of the sector. */
+  id: number;
+  name: string;
+  /** « ties · paid », as shown on the right. */
+  figures: string;
+  /** The bar's length, in percent of the largest sector's ties. */
+  bar: number;
+}
+
+/** « Les liens par secteur, selon Lobbywatch ». */
+export interface SectorsView {
+  /** From most ties to fewest, then by name. */
+  rows: SectorRow[];
+  /** How ties are counted, and how many have no sector (so the sectors do not add up to the top count). */
+  counting: string;
+  /** The note on « dont rémunérés »: pay is known for only n of the m ties, so the paid figure is a minimum. */
+  payNote: string;
+  /** Lobbywatch's credit under the section: its sectors and figures are Lobbywatch's, under CC BY-SA 4.0. */
+  credit: LobbywatchCredit;
+}
+
+export interface LobbywatchCredit {
+  name: string;
+  /** Lobbywatch's page on its data exports. */
+  url: string;
+  /** The export date, DD.MM.YYYY. */
+  date: string;
+  /** The licence's short name. */
+  license: string;
+  licenseUrl: string;
+}
+
 export interface LobbiesView {
   /** The line under the title, with the number of members. */
   intro: string;
   declared: DeclaredCount;
   recorded: RecordedCount;
+  sectors: SectorsView;
 }
 
 /** French agreement: 0 and 1 take the singular. */
 const plural = (n: number, one: string, many: string) => (n >= 2 ? many : one);
+
+function sectorsView(lobbywatch: Lobbywatch): SectorsView {
+  const largest = Math.max(0, ...lobbywatch.sectors.map((s) => s.ties));
+  const rows = [...lobbywatch.sectors]
+    .sort((a, b) => b.ties - a.ties || a.name.localeCompare(b.name, "fr"))
+    .map((s) => ({ id: s.id, name: s.name, figures: amount(s.ties) + " · " + amount(s.paid), bar: largest === 0 ? 0 : Math.round((s.ties / largest) * 100) }));
+  const { without_sector: without, pay_known: known, current_ties: all } = lobbywatch.summary;
+  return {
+    rows,
+    counting:
+      "Chaque lien est compté une fois, dans le secteur que Lobbywatch donne à l'organisation ; " +
+      (without === 0 ? "tous les liens ont un secteur." : amount(without) + " " + plural(without, "lien n'a", "liens n'ont") + " pas de secteur."),
+    payNote:
+      "Rémunérés selon Lobbywatch : " +
+      (known >= all
+        ? "la rémunération est connue pour tous les liens."
+        : "la rémunération n'est connue que pour " + amount(known) + " " + plural(known, "lien", "liens") + " sur " + amount(all) + ", le nombre réel est donc plus élevé."),
+    credit: {
+      name: lobbywatch.attribution,
+      url: lobbywatch.source_page,
+      date: swissDate(lobbywatch.retrieved_on),
+      license: "CC BY-SA 4.0",
+      licenseUrl: lobbywatch.license_url,
+    },
+  };
+}
 
 export function lobbiesView(data: LobbiesData): LobbiesView {
   // The persons file also holds the Federal Council and the Chancellery: only the councils' members count.
@@ -75,5 +136,6 @@ export function lobbiesView(data: LobbiesData): LobbiesView {
       label: plural(recorded, "lien recensé", "liens recensés") + " par Lobbywatch, " + plural(recorded, "déclaré", "déclarés") + " ou non",
       source: data.lobbywatch.attribution + ", export du " + swissDate(data.lobbywatch.retrieved_on),
     },
+    sectors: sectorsView(data.lobbywatch),
   };
 }

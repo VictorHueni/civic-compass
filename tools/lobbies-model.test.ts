@@ -7,7 +7,7 @@
 import { strict as assert } from "node:assert";
 import { test } from "node:test";
 import { lobbiesView } from "../src/site/lobbies-model.ts";
-import type { Interest, Lobbywatch, Parliament, ParliamentPerson } from "../src/types.ts";
+import type { Interest, Lobbywatch, LobbywatchSector, LobbywatchSummary, Parliament, ParliamentPerson } from "../src/types.ts";
 
 const tie = (isPaid: boolean): Interest => ({
   designation: "Organisation fictive",
@@ -122,4 +122,55 @@ test("the introduction counts the members of the two councils", () => {
     v.intro,
     "Les 3 membres du Parlement ont des mandats dans des entreprises, des associations et des fondations. Deux sources les comptent, chacune à sa façon.",
   );
+});
+
+/* ---------- « Les liens par secteur, selon Lobbywatch » (#83) ---------- */
+
+const sector = (id: number, name: string, ties: number, paid: number): LobbywatchSector => ({ id, name, ties, paid });
+/** The sectors section of a page whose Lobbywatch data hold these sectors and this summary. */
+const sectorsView = (sectors: LobbywatchSector[], summary: Partial<LobbywatchSummary> = {}) =>
+  lobbiesView({
+    parliament: parliament([]),
+    lobbywatch: { ...NO_LOBBYWATCH, sectors, summary: { current_ties: 0, without_sector: 0, pay_known: 0, ...summary } },
+  }).sectors;
+
+test("the sectors from most ties to fewest, then by name, each with its ties, paid ties and bar against the largest", () => {
+  const v = sectorsView([sector(1, "Santé", 496, 89), sector(9, "Économie", 1844, 461), sector(17, "Sport", 0, 0), sector(4, "Environnement", 496, 20)]);
+  assert.deepEqual(
+    v.rows.map((r) => [r.id, r.name, r.figures, r.bar]),
+    [
+      [9, "Économie", "1 844 · 461", 100],
+      [4, "Environnement", "496 · 20", 27],
+      [1, "Santé", "496 · 89", 27],
+      [17, "Sport", "0 · 0", 0],
+    ],
+  );
+});
+
+test("how ties are counted and how many have no sector, singular at 0 and 1", () => {
+  const counting = (without_sector: number) => sectorsView([sector(9, "Économie", 10, 1)], { without_sector }).counting;
+  const start = "Chaque lien est compté une fois, dans le secteur que Lobbywatch donne à l'organisation ; ";
+  assert.equal(counting(15), start + "15 liens n'ont pas de secteur.");
+  assert.equal(counting(1), start + "1 lien n'a pas de secteur.");
+  assert.equal(counting(0), start + "tous les liens ont un secteur.");
+  assert.equal(counting(1200), start + "1 200 liens n'ont pas de secteur.");
+});
+
+test("the « n sur m » note says the paid figure is a minimum, unless every pay is known", () => {
+  const note = (pay_known: number, current_ties: number) => sectorsView([sector(9, "Économie", current_ties, 0)], { pay_known, current_ties }).payNote;
+  assert.equal(note(3582, 7798), "Rémunérés selon Lobbywatch : la rémunération n'est connue que pour 3 582 liens sur 7 798, le nombre réel est donc plus élevé.");
+  assert.equal(note(1, 2), "Rémunérés selon Lobbywatch : la rémunération n'est connue que pour 1 lien sur 2, le nombre réel est donc plus élevé.");
+  assert.equal(note(0, 2), "Rémunérés selon Lobbywatch : la rémunération n'est connue que pour 0 lien sur 2, le nombre réel est donc plus élevé.");
+  assert.equal(note(5, 5), "Rémunérés selon Lobbywatch : la rémunération est connue pour tous les liens.");
+});
+
+test("the credit: Lobbywatch and its data page, the export date, the licence and its address", () => {
+  const v = lobbiesView({ parliament: parliament([]), lobbywatch: lobbywatch([], "2026-12-01") });
+  assert.deepEqual(v.sectors.credit, {
+    name: "Lobbywatch.ch",
+    url: "https://lobbywatch.ch/fr/daten",
+    date: "01.12.2026",
+    license: "CC BY-SA 4.0",
+    licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0/deed.fr",
+  });
 });
