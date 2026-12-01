@@ -4,9 +4,9 @@ title: "Implementation Plan: Ballot transition, with past ballots kept"
 description: "Moves the site from the ballot of 29.11.2026 to the next federal ballot of 28.02.2027 (owner's option A: switch now, each step « pas encore relevé » until its source publishes) and keeps past ballots with their items, recommendations and financing on a « Votations passées » page, PRD-0001 US-32. Kept ballots are committed files under data/ballots/<date>/, frozen except for removals and expired donations. 12 increments, 3 milestones."
 tags: [implementation-plan, civic-compass, ballot, financing, past-ballots, transparency]
 timestamp: 2026-11-29T18:00:00Z
-status: draft
+status: done
 owner: Victor Hueni
-last_reviewed: 2026-11-29
+last_reviewed: 2026-12-01
 review_interval: 30d
 prd: docs/product-specs/prds/prd-0001-swiss-politics-launcher.md
 ---
@@ -51,8 +51,8 @@ Principles:
 5. **Never claim what was not checked.** An empty field says « pas encore relevé », what the site recorded, never what the source did or did not publish.
 6. **The site keeps working from disk.** The kept ballots are bundled at build time; `dist/index.html` works opened from disk with the network cut after every milestone (goal 4).
 
-**Overall Status:** in-progress
-**Current Increment:** 12
+**Overall Status:** done
+**Current Increment:** none (all done)
 
 ## Increment Plan
 
@@ -347,7 +347,9 @@ Exit criteria:
 
 ### Increment 12: Close the slice
 
-**Status:** pending
+**Status:** done
+
+As built (2026-12-01, docs): PRD-0001 US-32 done, each criterion ticked with its « As built », the third reworded with OFipo art. 17 al. 1 (decision 3) and the fifth with the owner's ruling of 2026-12-01 on decision 8; §8 records decision 3's wording and decisions 1 and 2; US-27's fourth criterion and US-01's first carry their « As built ». Research-0004 ruling 7 amended with the article's wording, in its changelog. Plan and milestones M1 to M3 done.
 
 Scope:
 
@@ -388,4 +390,4 @@ Exit criteria:
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
 | M1: Kept ballots (US-32 data) | 01-04 | done | `data/ballots/<date>/` loaded, checked and link-checked; the five-year rule; `npm run past-ballots` applies removals and expiry; `npm run archive-ballot` keeps 29.11.2026; a notice when the ballot is past | `npm test && npm run check && npm run links` | 29.11.2026 kept byte for byte; a removed or expired donor in a kept ballot fails the check | `feat(ballot): …`, PR "feat(ballot): keep past ballots with their financing" |
 | M2: Switch to 28.02.2027 | 05-08 | done | The site shows 28.02.2027 with option A's « pas encore relevé » on each step; no hard-coded date; the procedure written | `npm test && npm run check && npm run links && npm run build`, from disk at 360 px | Matches A1 and A2; the kept 29.11 files unchanged | PR "feat(ballot): move to the ballot of 28 February 2027" |
-| M3: « Votations passées » (US-32 page) | 09-12 | pending | The page lists 29.11.2026 with recommendations, budgets, donations and their leaving date; a kept item opens its three steps; the slice closed in the PRD and Research-0004 | `npm test && npm run check && npm run build`, from disk offline at 360 px | Matches artboard C; criteria of US-32 ticked | PR "feat(ballot): show past ballots and their money" |
+| M3: « Votations passées » (US-32 page) | 09-12 | done | The page lists 29.11.2026 with recommendations, budgets, donations and their leaving date; a kept item opens its three steps; the slice closed in the PRD and Research-0004 | `npm test && npm run check && npm run build`, from disk offline at 360 px | Matches artboard C; criteria of US-32 ticked | PR "feat(ballot): show past ballots and their money" |
